@@ -40,7 +40,7 @@ export function ProfileScreening({ completedIds = [], categoryId, profiles, curr
       <p className="survey-choice-divider">{copy.divider}</p>
       <label className="survey-profile-card survey-none-used" data-selected={response.noneUsed}>
         <input type="checkbox" checked={response.noneUsed} onChange={event => onChange({ selected: [], noneUsed: event.target.checked, ratings: {}, completed: false })} />
-        <span className="survey-profile-copy"><strong>{copy.noneLabel}</strong><span>Bỏ qua chấm điểm và hoàn tất khảo sát.</span></span>
+        <span className="survey-profile-copy"><strong>{copy.noneLabel}</strong><span>Chỉ hoàn tất khảo sát cho hồ sơ đang chọn, không tính điểm. Bạn vẫn có thể khảo sát các hồ sơ khác cùng hạng mục.</span></span>
       </label>
       <p className="type-body-small survey-screening-hint">Vui lòng chọn ít nhất 1 hồ sơ hoặc chọn &quot;{copy.noneLabel}&quot;</p>
     </fieldset>
@@ -78,7 +78,7 @@ export function SurveyCompletion({ profiles, response, completedCounts, onBack, 
     <span className="survey-completion-icon"><UiIcon name="check" size={44} /></span>
     <h3 className="type-heading-3">Hoàn thành</h3>
     <p>Cảm ơn bạn đã tham gia khảo sát.</p>
-    <div className="survey-completion-summary stack"><h4>Phản hồi của bạn</h4>{response.noneUsed ? <p>Chưa trải nghiệm · Không chấm điểm.</p> : <dl>{profiles.filter(profile => response.selected.includes(profile.id)).map(profile => <div key={profile.id}><dt>{profile.name}</dt><dd data-rating-tone={ratingTone(response.ratings[profile.id])}><strong>{response.ratings[profile.id]}/5</strong> · {ratingLevels.find(level => level.value === response.ratings[profile.id])?.label}</dd></div>)}</dl>}
+    <div className="survey-completion-summary stack"><h4>Phản hồi của bạn</h4>{response.noneUsed ? <p>Đã ghi nhận phản hồi cho hồ sơ đang chọn. Các hồ sơ khác cùng hạng mục vẫn có thể khảo sát.</p> : <dl>{profiles.filter(profile => response.selected.includes(profile.id)).map(profile => <div key={profile.id}><dt>{profile.name}</dt><dd data-rating-tone={ratingTone(response.ratings[profile.id])}><strong>{response.ratings[profile.id]}/5</strong> · {ratingLevels.find(level => level.value === response.ratings[profile.id])?.label}</dd></div>)}</dl>}
       <div className="survey-completion-progress">{completedCounts.map(group => <div key={group.label}><p>{group.label}<strong>{group.completed}/{group.total}</strong></p><progress value={group.completed} max={group.total} aria-label={`Tiến trình ${group.label}`} /></div>)}</div>
     </div>
     <div className="survey-completion-actions"><Button variant="secondary" onClick={onBack}>Về danh sách</Button>{onNext && <Button onClick={onNext}>Hạng mục tiếp theo<UiIcon name="arrow-right" size={18} /></Button>}</div>

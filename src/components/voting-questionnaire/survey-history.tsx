@@ -3,7 +3,7 @@ import { categoryGroups } from './survey-categories';
 import { ratingLevels, type CategoryResponse } from './survey-data';
 import { votingProfiles } from '@/data/voting';
 import { awardCategoryId } from '@/data/awards';
-import { getScreeningCopy } from './survey-copy';
+
 import { UiIcon } from '@/components/ui-icon';
 
 export function SurveyHistory({ responses }: {
@@ -28,8 +28,8 @@ export function SurveyHistory({ responses }: {
           const response = responses[category.id];
           const profiles = votingProfiles.filter(profile => profile.categoryId===category.id && response.selected.includes(profile.slug));
           return <details className="survey-history-category" key={category.id}>
-            <summary><span className="survey-history-category-name"><UiIcon name="check" size={16} />{category.title}</span><span className="survey-history-count">{response.noneUsed ? 'Đã hoàn thành · Không chấm điểm' : `${profiles.length} hồ sơ đã đánh giá`}</span></summary>
-            {response.noneUsed ? <p className="survey-history-none">{getScreeningCopy(category.id).noneLabel} · Không chấm điểm.</p> : <ul>{profiles.map(profile => {
+            <summary><span className="survey-history-category-name"><UiIcon name="check" size={16} />{category.title}</span><span className="survey-history-count">{response.noneUsed ? 'Có phản hồi không chấm điểm' : `${profiles.length} hồ sơ đã đánh giá`}</span></summary>
+            {response.noneUsed ? <p className="survey-history-none">Phản hồi không chấm điểm chỉ áp dụng cho từng hồ sơ.</p> : <ul>{profiles.map(profile => {
               const score = response.ratings[profile.slug];
               return <li key={profile.slug}><span>{profile.name}</span><span className="survey-history-score" data-rating-tone={score <= 2 ? 'negative' : score >= 4 ? 'positive' : 'neutral'}><strong>{score}/5</strong> · {ratingLevels.find(level => level.value === score)?.label}</span></li>;
             })}</ul>}
