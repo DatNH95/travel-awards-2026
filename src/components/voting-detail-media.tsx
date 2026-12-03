@@ -52,9 +52,9 @@ export function VotingDetailGallery({ images }: { images: VotingProfile['gallery
   </div>;
 }
 
-export function VotingDetailShare({ slug }: { slug: string }) {
+export function VotingDetailShare({ slug, basePath = '/binh-chon' }: { slug: string; basePath?: string }) {
   const [status, setStatus] = useState('');
-  function profileUrl() { return new URL(`/binh-chon/${slug}`, window.location.origin).href; }
+  function profileUrl() { return new URL(`${basePath}/${slug}`, window.location.origin).href; }
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(profileUrl());

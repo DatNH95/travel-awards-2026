@@ -1,0 +1,109 @@
+.travel-glow-detail-story {
+  max-inline-size: 68ch;
+}
+
+.travel-glow-detail-vote .travel-glow-entry-actions {
+  flex-direction: row-reverse;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.travel-glow-detail-vote .travel-glow-entry-actions > .voting-survey-trigger {
+  width: auto;
+}
+
+@media (max-width: 767px) {
+  .travel-glow-detail.voting-detail {
+    padding-top: 1rem;
+  }
+
+  .travel-glow-detail .voting-detail-layout {
+    gap: 1.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+
+  .travel-glow-detail .voting-gallery-thumbnails {
+    gap: .25rem;
+    margin-top: .375rem;
+  }
+
+  .travel-glow-detail .voting-gallery-thumbnails button {
+    flex: 1 0 44px;
+    min-height: 44px;
+    padding: 2px;
+  }
+
+  .travel-glow-detail .voting-gallery-zoom {
+    width: 44px;
+    height: 44px;
+  }
+
+  .travel-glow-detail .voting-detail-intro {
+    gap: .75rem;
+    margin-block: 1rem;
+  }
+
+  .travel-glow-detail .voting-detail-intro h1 {
+    font-size: clamp(1.375rem, 5.5vw, 1.75rem);
+  }
+
+  .travel-glow-detail .voting-detail-actions {
+    display: grid;
+    gap: .75rem;
+    padding-top: 1rem;
+  }
+
+  .travel-glow-detail-vote .travel-glow-entry-actions {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+
+  .travel-glow-detail-vote .travel-glow-entry-actions > .voting-survey-trigger {
+    flex: 1 1 8rem;
+    max-width: 12rem;
+    height: 44px;
+    min-height: 44px;
+    max-height: none;
+  }
+
+  .travel-glow-detail .voting-detail-share {
+    justify-content: space-between;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .travel-glow-detail .voting-detail-copy {
+    margin-top: 1rem;
+  }
+
+  .travel-glow-detail .voting-dossier-section h2,
+  .travel-glow-detail .voting-related-heading h2.type-display-l {
+    font-size: 1.5rem;
+  }
+
+  .travel-glow-detail .voting-related-heading {
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .travel-glow-detail + .home-footer .home-footer-information {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .travel-glow-detail + .home-footer .home-footer-information dd {
+    overflow-wrap: anywhere;
+  }
+
+  .travel-glow-detail + .home-footer .home-footer-address-locality {
+    white-space: normal;
+  }
+}
