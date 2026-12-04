@@ -9,7 +9,8 @@ const root=path.resolve('hand-off-phase 2'),base=process.env.QA_BASE_URL||'http:
 const manifest=JSON.parse(await fs.readFile(path.join(root,'manifest.json'),'utf8'));
 const realProfiles=JSON.parse(await fs.readFile('src/data/voting-profiles.json','utf8'));
 if(realProfiles.length&&manifest.pages.some(({file})=>file===`ho-so-${realProfiles[0].slug}.html`)){
-  assert.equal(manifest.pages.length,realProfiles.length+2);
+  const entries=manifest.pages.filter(({source})=>source.startsWith('/30plus-travel/'));
+  assert.equal(manifest.pages.length,realProfiles.length+2+entries.length);
   for(const {file} of manifest.pages){
     const html=await fs.readFile(path.join(root,file),'utf8');
     assert(!/<main\b|<div class="home(?: |")|_next\/|self\.__next|data-nimg|next-route-announcer/.test(html),file+': clean shell');

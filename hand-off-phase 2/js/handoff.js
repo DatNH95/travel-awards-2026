@@ -89,10 +89,12 @@
   function openSurvey(slug){const open=()=>window.dispatchEvent(new CustomEvent('phase2-open-survey',{detail:{slug}}));if(window.phase2SurveyReady){open();return;}window.phase2SurveyLoader ||= new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='js/survey.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});window.phase2SurveyLoader.then(open);}
   window.addEventListener('phase2-handoff-complete',event=>{const {category,slugs}=event.detail;const before=completed.get(category)||new Set();slugs.forEach(slug=>{if(!before.has(slug))events.unshift({slug,time:new Date()});before.add(slug);});completed.set(category,before);applyCompleted();updateCommunity();});
   document.addEventListener('click',async event=>{
-    const trigger=event.target.closest('.voting-survey-trigger');if(trigger&&!trigger.disabled)openSurvey(trigger.dataset.profile);
+    const trigger=event.target.closest('.voting-survey-trigger');if(trigger?.dataset.profile&&!trigger.disabled)openSurvey(trigger.dataset.profile);
     const share=event.target.closest('.voting-card-share button');if(!share)return;
     const slug=slugOf(share.closest('.voting-card')||document.createElement('div'))||document.body.dataset.profile;
-    const url=new URL(profileHref(slug),location.href).href;
+    const shareUrl=new URL(document.body.dataset.travelGlowEntry ? location.href : profileHref(slug),location.href);
+    shareUrl.searchParams.delete('demo-vote');
+    const url=shareUrl.href;
     if(share.getAttribute('aria-label').toLowerCase().includes('facebook')){window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,'_blank','noopener,noreferrer,width=640,height=600');return;}
     const status=$('.voting-copy-status',share.parentElement)||$('.voting-detail-share-status',share.closest('.voting-detail-share'));
     try{await navigator.clipboard.writeText(url);status.textContent='Đã sao chép liên kết';share.dataset.copied='true';}catch{status.textContent='Chưa thể sao chép. Vui lòng sao chép đường dẫn trên thanh địa chỉ.';}setTimeout(()=>{status.textContent='';share.dataset.copied='false';},2500);

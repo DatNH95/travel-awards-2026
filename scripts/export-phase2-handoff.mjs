@@ -23,6 +23,7 @@ for(const name of ['regular-rounded','brands']) {
 let css = await fs.readFile('src/app/(phase-2)/binh-chon/voting.css','utf8');
 css += '\n'+await fs.readFile('src/app/(phase-2)/phase-2.css','utf8');
 css += '\n'+await fs.readFile('src/components/voting-questionnaire/questionnaire.css','utf8');
+css += '\n'+await fs.readFile('src/app/(phase-2)/30plus-travel/[slug]/detail.css','utf8');
 await fs.writeFile(path.join(out,'css/voting.css'),await embedSvgAssets(flattenStyles(css.replaceAll('/assets/','../assets/')),path.join(out,'css')));
 await packageHandoffStyles(out,{phase:2});
 // Match production cascade: homepage spacing refinements follow voting styles.
@@ -37,6 +38,8 @@ if(process.argv.includes('--styles-only')) {
 const categories = [...Array.from({length:6},(_,i)=>`tru-cot-${i+1}`),...Array.from({length:9},(_,i)=>`tien-phong-${i+1}`)];
 const publicProfiles=JSON.parse(await fs.readFile('src/data/voting-profiles.json','utf8'));
 const profiles = publicProfiles.map(profile=>profile.slug);
+const entrySource=await fs.readFile('src/data/travel-glow-entries.ts','utf8');
+const entries=[...entrySource.matchAll(/slug: '([a-z0-9-]+)'/g)].map(match=>match[1]);
 function portable(html) {
   return html.replace(/(href|src|poster)="([^"]+)"/g,(match,attr,value)=>{
     if(value.startsWith('/assets/')||value.startsWith('/fonts/'))return `${attr}="${value.slice(1)}"`;
@@ -46,6 +49,7 @@ function portable(html) {
     if(url.pathname==='/phase-2')target='index.html';
     else if(url.pathname==='/binh-chon')target='binh-chon.html'+(url.search?'?'+url.searchParams.toString():'');
     else if(url.pathname.startsWith('/binh-chon/'))target=`ho-so-${url.pathname.split('/').pop()}.html`;
+    else if(url.pathname.startsWith('/30plus-travel/'))target=`30plus-${url.pathname.split('/').pop()}.html`;
     else if(url.pathname==='/')target='../handoff-html/index.html';
     else if(url.pathname==='/the-le')target='../handoff-html/the-le.html';
     else if(url.pathname==='/dang-ky-30-plus')target='../handoff-html/dangky-30plus-travel/dang-ky-30-plus.html';
@@ -85,6 +89,7 @@ try {
   }
   const galleryCredits=new Map();
   const routes=[['/phase-2','index.html'],['/binh-chon','binh-chon.html'],...profiles.map(slug=>[`/binh-chon/${slug}`,`ho-so-${slug}.html`])];
+  routes.push(...entries.map(slug=>['/30plus-travel/'+slug,'30plus-'+slug+'.html']));
   const requestedFiles=process.argv.slice(2).filter(value=>!value.startsWith('--'));
   const selectedRoutes=requestedFiles.length?routes.filter(([,file])=>requestedFiles.includes(file)):routes;
   for(const file of requestedFiles)if(!routes.some(([,target])=>target===file))throw new Error(`Unknown handoff page: ${file}`);
@@ -101,7 +106,7 @@ try {
     }
     // Enrich survey triggers with semantic public identifiers for vanilla handlers.
     const detail=route.startsWith('/binh-chon/')?route.split('/').pop():null;
-    if(detail) {
+    if(detail || route.startsWith('/30plus-travel/')) {
       const images=await page.locator('.voting-gallery-slide').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('src')));
       for(const [imageIndex,src] of images.entries()) {
         if(galleryCredits.has(src))continue;
@@ -135,6 +140,7 @@ try {
       for(const name of ['tokens','font','base','voting','home','icons']){const link=doc.createElement('link');link.rel='stylesheet';link.href=`css/${name}.css`;doc.head.append(link);}
       for(const name of ['data','handoff','survey']){const script=doc.createElement('script');script.src=`js/${name}.js`;script.defer=true;doc.head.append(script);}
       if(detail)doc.body.dataset.profile=detail;
+      if(location.pathname.startsWith('/30plus-travel/'))doc.body.dataset.travelGlowEntry=location.pathname.split('/').pop();
       // React useId values become stable, readable HTML identifiers with matching references.
       const ids=new Map();let n=0;
       doc.querySelectorAll('[id]').forEach(node=>{if(/^_R_|^:R/.test(node.id))ids.set(node.id,`phase2-control-${++n}`);});

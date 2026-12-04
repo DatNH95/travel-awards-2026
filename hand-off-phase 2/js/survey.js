@@ -32,6 +32,53 @@
 (() => {
  const track=document.querySelector('#travel-glow-prize-track');
  if(track){const prev=document.querySelector('[aria-label="Giải thưởng trước"]'),next=document.querySelector('[aria-label="Giải thưởng tiếp theo"]');const update=()=>{const a=track.getBoundingClientRect(),first=track.firstElementChild.getBoundingClientRect(),last=track.lastElementChild.getBoundingClientRect();prev.disabled=first.left>=a.left-2;next.disabled=last.right<=a.right+2;};[prev,next].forEach((b,i)=>b.addEventListener('click',()=>track.scrollBy({left:(i?1:-1)*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})));track.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(track);update();}
- document.addEventListener('click',event=>{const button=event.target.closest('.travel-glow-entry button');if(!button||button.disabled)return;event.stopImmediatePropagation();const card=button.closest('.travel-glow-entry'),count=card.querySelector('.travel-glow-entry-actions strong');count.textContent=(Number(count.textContent.replace(/\D/g,''))+1).toLocaleString('vi-VN');button.disabled=true;button.textContent='Đã bình chọn';const note=document.createElement('p');note.className='travel-glow-entry-success';note.setAttribute('role','status');note.textContent='Bạn đã bình chọn cho bài thi này.';card.querySelector('.voting-card-body').append(note);},true);
+
+ const filePreview=location.protocol==='file:';
+ const votes=new Set(filePreview ? new URLSearchParams(location.search).getAll('demo-vote') : []);
+ // File previews have isolated storage. Carry demo votes only to local 30Plus pages.
+ if(filePreview)document.addEventListener('click',event=>{
+   const link=event.target.closest('a[href]');
+   if(!link||!votes.size)return;
+   const href=link.getAttribute('href');
+   if(!/^(?:index|30plus-[a-z0-9-]+)\.html(?:[?#]|$)/.test(href))return;
+   const target=new URL(href,location.href);
+   target.searchParams.delete('demo-vote');
+   for(const slug of votes)target.searchParams.append('demo-vote',slug);
+   link.href=target.href;
+ });
+
+ try { for(const slug of JSON.parse(sessionStorage.getItem('travelGlowVotes')||'[]'))votes.add(slug); } catch {}
+ const entryVotes=[...document.querySelectorAll('.travel-glow-entry-actions')].map(actions=>{
+   const card=actions.closest('.travel-glow-entry');
+   const link=card?.querySelector('.voting-card-link');
+   const slug=link?.getAttribute('href').match(/^30plus-(.+)\.html$/)?.[1]||document.body.dataset.travelGlowEntry;
+   return {slug,actions,button:actions.querySelector('button'),count:actions.querySelector('strong')};
+ }).filter(entry=>entry.slug);
+ function markVoted({actions,button,count}){
+   if(button.disabled)return;
+   count.textContent=(Number(count.textContent.replace(/\D/g,''))+1).toLocaleString('vi-VN');
+   button.disabled=true;
+   button.textContent='Đã bình chọn';
+   const status=document.createElement('p');
+   status.className='travel-glow-entry-success';
+   status.setAttribute('role','status');
+   status.textContent='Bạn đã bình chọn cho bài thi này.';
+   actions.after(status);
+ }
+ for(const entry of entryVotes){
+   if(votes.has(entry.slug))markVoted(entry);
+   entry.button.addEventListener('click',()=>{
+     votes.add(entry.slug);
+     try { sessionStorage.setItem('travelGlowVotes',JSON.stringify([...votes])); } catch {}
+     for(const item of entryVotes)if(item.slug===entry.slug)markVoted(item);
+   });
+ }
+ addEventListener('pageshow',()=>{
+   try {
+     const saved=JSON.parse(sessionStorage.getItem('travelGlowVotes')||'[]');
+     for(const entry of entryVotes)if(saved.includes(entry.slug))markVoted(entry);
+   } catch {}
+ });
+
  const headings=document.querySelectorAll('.home-heading-reveal,.home-heading-mask');const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting)entry.target.classList.add('home-heading-enter');}),{threshold:0});headings.forEach(node=>observer.observe(node));
 })();
