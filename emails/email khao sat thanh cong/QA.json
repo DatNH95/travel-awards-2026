@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "width": 694,
+      "overflow": false,
+      "imageLoaded": true,
+      "unresolved": false,
+      "inlineOnly": true,
+      "profiles": true
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "imageLoaded": true,
+      "unresolved": false,
+      "inlineOnly": true,
+      "profiles": true
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "imageLoaded": true,
+      "unresolved": false,
+      "inlineOnly": true,
+      "profiles": true
+    }
+  ],
+  "homepageLink": true,
+  "note": "Kiểm tra bản xem trước trên Chrome. Chưa gửi thử qua Gmail, Outlook hoặc Apple Mail."
+}

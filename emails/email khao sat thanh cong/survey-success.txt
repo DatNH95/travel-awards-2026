@@ -1,0 +1,21 @@
+Thân gửi {{recipient_name}}
+
+Cảm ơn bạn đã hoàn tất khảo sát Travel Awards 2026!
+
+Thông tin khảo sát:
+{{#each categories}}
+{{name}}
+{{#each profiles}}
+- {{name}}
+{{/each}}
+
+{{/each}}
+Còn nhiều hồ sơ đề cử ở các hạng mục khác đang chờ bạn khám phá. Về trang chủ Travel Awards để tìm những dấu ấn du lịch bạn yêu thích và tiếp tục khảo sát.
+
+Về trang chủ để khảo sát tiếp: {{homepage_url}}
+
+Ban tổ chức
+Travel Awards 2026
+
+Mọi thắc mắc vui lòng liên hệ:
+Email: sukien@vnexpress.net
