@@ -3,7 +3,7 @@
 - `survey-success.html` dùng để gửi, với table và CSS inline.
 - `survey-success.preview.html` dùng dữ liệu minh họa để xem trên trình duyệt.
 - `survey-success.txt` dùng cho phần `text/plain` trong email.
-- `assets/registration-banner.png` là banner Travel Awards 2026, kích thước 1270 × 400 px.
+- `assets/registration-banner.png` là banner Travel Awards 2026, kích thước 2646 × 833 px.
 
 Subject đề xuất **Travel Awards 2026 — Hoàn tất khảo sát**.
 

@@ -26,5 +26,9 @@
     }
   ],
   "homepageLink": true,
-  "note": "Kiểm tra bản xem trước trên Chrome. Chưa gửi thử qua Gmail, Outlook hoặc Apple Mail."
+  "note": "Kiểm tra bản xem trước trên Chrome. Chưa gửi thử qua Gmail, Outlook hoặc Apple Mail.",
+  "banner": {
+    "width": 2646,
+    "height": 833
+  }
 }
