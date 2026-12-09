@@ -1,4 +1,3 @@
-import { VotingParticipantCount } from '@/components/voting-participant-count';
 import { UiIcon } from '@/components/ui-icon';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -42,7 +41,6 @@ export default async function VotingDetail({params}: {params: Promise<{slug: str
         <div className="voting-detail-actions">
           <div className="voting-detail-survey">
             <VotingSurvey profile={profile} />
-            <VotingParticipantCount profile={profile} className="type-body-small" />
           </div>
           <VotingDetailShare slug={profile.slug} />
         </div>

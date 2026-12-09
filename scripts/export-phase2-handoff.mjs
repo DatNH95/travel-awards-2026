@@ -24,6 +24,7 @@ let css = await fs.readFile('src/app/(phase-2)/binh-chon/voting.css','utf8');
 css += '\n'+await fs.readFile('src/app/(phase-2)/phase-2.css','utf8');
 css += '\n'+await fs.readFile('src/components/voting-questionnaire/questionnaire.css','utf8');
 css += '\n'+await fs.readFile('src/app/(phase-2)/30plus-travel/[slug]/detail.css','utf8');
+for(const file of ['vietnam-now.css','phase-2-motion.css'])css+='\n'+await fs.readFile(path.join('src/app/(phase-2)/phase-2',file),'utf8');
 await fs.writeFile(path.join(out,'css/voting.css'),await embedSvgAssets(flattenStyles(css.replaceAll('/assets/','../assets/')),path.join(out,'css')));
 await packageHandoffStyles(out,{phase:2});
 // Match production cascade: homepage spacing refinements follow voting styles.
@@ -136,6 +137,7 @@ try {
         if(node.tagName==='IMG') {const src=node.getAttribute('src')||'';if(src.startsWith('/_next/image'))node.setAttribute('src',new URL(src,location.origin).searchParams.get('url'));node.removeAttribute('srcset');node.removeAttribute('sizes');}
       });
       doc.querySelectorAll('.home-award-count').forEach(node=>node.textContent='15');
+      doc.querySelectorAll('.vietnam-now-badge--on-air').forEach(node=>node.remove());
       window.flattenHandoffDocument(doc);
       for(const name of ['tokens','font','base','voting','home','icons']){const link=doc.createElement('link');link.rel='stylesheet';link.href=`css/${name}.css`;doc.head.append(link);}
       for(const name of ['data','handoff','survey']){const script=doc.createElement('script');script.src=`js/${name}.js`;script.defer=true;doc.head.append(script);}

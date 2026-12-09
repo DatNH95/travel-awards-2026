@@ -21,7 +21,7 @@
       if(!slug)return;
       button.dataset.profile=slug;
       if(!completed.get(categoryOf(slug))?.has(slug))return;
-      button.disabled=true;button.textContent='Đã khảo sát';button.removeAttribute('title');const host=button.closest('.voting-card-body,.voting-detail-survey');if(host&&!$('.voting-card-count',host)){const count=document.createElement('p');count.className='voting-card-count';count.setAttribute('role','status');count.innerHTML='Đã có <strong>1</strong> người tham gia khảo sát';host.append(count);}
+      button.disabled=true;button.textContent='Đã khảo sát';button.removeAttribute('title');
     });
   }
   // Tabs preserve keyboard navigation and both semantic tab panels.
@@ -142,6 +142,19 @@
     const observer=new IntersectionObserver(entries=>{if(!entries.some(entry=>entry.isIntersecting))return;observer.disconnect();const started=performance.now();display.textContent=sign+formatter.format(0)+suffix;function tick(now){const progress=Math.min((now-started)/1800,1);display.textContent=progress===1?value:sign+formatter.format(Math.floor(progress*target*factor)/factor)+suffix;if(progress<1)frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);},{threshold:.4});observer.observe(element);
     preference.addEventListener('change',()=>{if(preference.matches){observer.disconnect();cancelAnimationFrame(frame);display.textContent=value;}});
   });
+  const releaseLabels=$('.vietnam-now-labels');
+  if(releaseLabels){
+    const releaseAt=Date.parse(releaseLabels.querySelector('time').dateTime+'T00:00:00+07:00');
+    function updateRelease(){
+      if(Date.now()<releaseAt||releaseLabels.querySelector('.vietnam-now-badge--on-air'))return;
+      const badge=document.createElement('span');
+      badge.className='vietnam-now-badge vietnam-now-badge--on-air';
+      badge.textContent='Đang phát sóng';
+      releaseLabels.append(badge);
+    }
+    updateRelease();
+    if(Date.now()<releaseAt)setInterval(updateRelease,60_000);
+  }
   const countdowns=$$('.home-countdown');
   function tick(){const seconds=Math.max(0,Math.floor((Date.parse('2026-11-20T23:59:00+07:00')-Date.now())/1000)),values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];countdowns.forEach(block=>{$$('.home-countdown-value',block).forEach((node,i)=>node.textContent=String(values[i]).padStart(2,'0'));if(!seconds)$('.home-countdown-deadline',block).textContent='Đã hết thời gian khảo sát';});if(seconds&&countdowns.length)setTimeout(tick,1000);}tick();
 })();

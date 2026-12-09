@@ -1,0 +1,144 @@
+.home-phase-2 .vietnam-now {
+  --series-ink: #fff6ef;
+  --series-muted: #e0cbdc;
+  --series-rim: #83617f;
+  --series-panel: #39223d;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  color: var(--series-ink);
+  background: radial-gradient(ellipse at 10% 0%, #733b5a, transparent 65%), linear-gradient(135deg, #3b2042, #24162d);
+}
+
+.vietnam-now-heading {
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+}
+
+.vietnam-now-heading p {
+  max-inline-size: 58ch;
+  margin-block-start: .5rem;
+  color: var(--series-muted);
+}
+
+.vietnam-now-heading h2,
+.vietnam-now-caption h3,
+.vietnam-now-schedule h3 {
+  color: var(--series-ink);
+}
+
+.vietnam-now-episode {
+  overflow: hidden;
+  min-inline-size: 0;
+  border: 1px solid var(--series-rim);
+  border-radius: 1rem;
+  background: var(--series-panel);
+}
+
+.vietnam-now-series {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+}
+
+.vietnam-now-player {
+  aspect-ratio: 16 / 9;
+  background: #101921;
+}
+
+.vietnam-now-player iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  /* Mask Drive's pop-out corner while leaving playback controls visible. */
+  clip-path: polygon(0 0, calc(100% - 52px) 0, calc(100% - 52px) 52px, 100% 52px, 100% 100%, 0 100%);
+}
+
+.vietnam-now-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.vietnam-now-labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+.vietnam-now-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .25rem .65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #552944;
+  background: #f6e2ef;
+  font-size: var(--text-body-small);
+  font-weight: 600;
+}
+
+.vietnam-now-badge--episode {
+  background: #ffdb9d;
+  color: #47213b;
+}
+
+.vietnam-now-badge--on-air {
+  color: #1d4c38;
+  background: #d9f3e2;
+}
+
+.vietnam-now-badge--on-air::before {
+  content: '';
+  inline-size: .5rem;
+  block-size: .5rem;
+  margin-inline-end: .15rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vietnam-now-schedule {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--series-rim);
+  border-radius: 1rem;
+  background: var(--series-panel);
+}
+
+.vietnam-now-upcoming {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .875rem;
+  border-radius: .75rem;
+  background: #51324f;
+}
+
+.vietnam-now-upcoming-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  block-size: 2.5rem;
+  border-radius: .5rem;
+  background: #ffdb9d;
+  color: #47213b;
+}
+
+.vietnam-now-upcoming h4 { font-weight: 600; }
+
+.vietnam-now-upcoming p {
+  margin-block-start: .25rem;
+  color: var(--series-muted);
+  font-size: var(--text-body-small);
+}
+
+@media (max-width: 767px) {
+  .vietnam-now-series { grid-template-columns: minmax(0, 1fr); }
+  .vietnam-now-caption { flex-direction: column; align-items: flex-start; }
+  .vietnam-now-labels { justify-content: flex-start; }
+}

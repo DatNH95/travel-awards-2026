@@ -1,0 +1,31 @@
+@keyframes phase-two-slide-in {
+  from { opacity: .55; transform: translateY(var(--phase-two-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-phase-2 :is(.vietnam-now-episode, .vietnam-now-schedule, .home-timeline > li, .home-news-item) {
+      animation: phase-two-slide-in 1ms both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+
+    .home-phase-2 .vietnam-now-schedule {
+      --phase-two-rise: 22px;
+      animation-range: entry 12% entry 80%;
+    }
+  }
+
+  .home-phase-2 :is(.voting-card-link, .home-news-title a) {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: .24em;
+    transition: color var(--duration-fast), text-decoration-color var(--duration-fast), text-underline-offset var(--duration-fast);
+  }
+
+  .home-phase-2 :is(.voting-card-link, .home-news-title a):is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+    text-underline-offset: .15em;
+  }
+}

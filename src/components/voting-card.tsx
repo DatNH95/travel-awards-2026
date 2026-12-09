@@ -1,5 +1,4 @@
 'use client';
-import { VotingParticipantCount } from './voting-participant-count';
 
 import { UiIcon } from './ui-icon';
 
@@ -49,7 +48,6 @@ export function VotingCard({ profile }: { profile: VotingProfile }) {
         <p className="voting-copy-status" role="status">{copyStatus}</p>
       </div>
       </div>
-      <VotingParticipantCount profile={profile} />
 
     </div>
   </article>;
