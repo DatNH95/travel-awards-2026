@@ -67,11 +67,6 @@ try {
   // Capture public card markup and category names, never private dossier data.
   const groups=[[],[]],cards={},surveys={};
   const reuseData=process.argv.includes('--reuse-data');
-  if(reuseData){
-    const text=await fs.readFile(path.join(out,'js/data.js'),'utf8');
-    const existing=JSON.parse(text.slice(text.indexOf('window.phase2Handoff=')+'window.phase2Handoff='.length).trim().replace(/;$/,''));
-    existing.groups.forEach((group,index)=>groups[index].push(...group));Object.assign(cards,existing.cards);Object.assign(surveys,existing.surveys);
-  }
   for(const [index,category] of reuseData?[]:categories.entries()) {
     await page.goto(`${base}/binh-chon?category=${category}`,{waitUntil:'networkidle'});
     await page.waitForFunction(id=>document.querySelector('.voting-view-all')?.getAttribute('href')?.includes(`category=${id}`),category);
@@ -144,7 +139,7 @@ try {
         if(node.tagName==='IMG') {const src=node.getAttribute('src')||'';if(src.startsWith('/_next/image'))node.setAttribute('src',new URL(src,location.origin).searchParams.get('url'));node.removeAttribute('srcset');node.removeAttribute('sizes');}
       });
       doc.querySelectorAll('.home-award-count').forEach(node=>node.textContent='15');
-      doc.querySelectorAll('.vietnam-now-badge--on-air').forEach(node=>node.remove());
+      doc.querySelectorAll('.vietnam-now-episode-choice').forEach(button=>{button.disabled=true;});
       if(initialEntries!==null){
         const list=doc.querySelector('#travel-glow-entry-list');
         for(const card of [...list.children].slice(initialEntries)){card.hidden=true;card.dataset.extraEntry='';}
@@ -176,14 +171,16 @@ try {
     if(index%25===0)console.log(`Phase 2: ${index+1}/${selectedRoutes.length}`);
   }
   // Clean exported card fragments with the same DOM rules, independently of hydration.
-  for(const category of categories)cards[category]=portable(await page.evaluate(html=>{
-    const holder=document.createElement('div');holder.innerHTML=html;
-    holder.querySelectorAll('*').forEach(node=>{for(const attr of [...node.attributes])if(/^on|^data-next|^data-nimg/.test(attr.name))node.removeAttribute(attr.name);});
-    holder.querySelectorAll('.voting-survey,.voting-survey-modal').forEach(node=>node.remove());
-    holder.querySelectorAll('img').forEach(node=>{node.removeAttribute('srcset');node.removeAttribute('sizes');});
-    return holder.innerHTML;
-  },cards[category]));
-  await fs.writeFile(path.join(out,'js/data.js'),'/* Public demo card templates; no private dossier fields. */\nwindow.phase2Handoff='+JSON.stringify({groups,cards,surveys,order:publicProfiles.map(profile=>profile.slug)})+';\n');
+  if(!reuseData){
+    for(const category of categories)cards[category]=portable(await page.evaluate(html=>{
+      const holder=document.createElement('div');holder.innerHTML=html;
+      holder.querySelectorAll('*').forEach(node=>{for(const attr of [...node.attributes])if(/^on|^data-next|^data-nimg/.test(attr.name))node.removeAttribute(attr.name);});
+      holder.querySelectorAll('.voting-survey,.voting-survey-modal').forEach(node=>node.remove());
+      holder.querySelectorAll('img').forEach(node=>{node.removeAttribute('srcset');node.removeAttribute('sizes');});
+      return holder.innerHTML;
+    },cards[category]));
+    await fs.writeFile(path.join(out,'js/data.js'),'/* Public demo card templates; no private dossier fields. */\nwindow.phase2Handoff='+JSON.stringify({groups,cards,surveys,order:publicProfiles.map(profile=>profile.slug)})+';\n');
+  }
   await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({phase:2,pages:routes.map(([source,file])=>({source,file})),categories},null,2));
   if(selectedRoutes.length===routes.length){
     const current=new Set(routes.map(([,file])=>file));

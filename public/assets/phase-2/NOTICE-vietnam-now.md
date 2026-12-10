@@ -1,0 +1,1 @@
+Illustration: [Airplane flight route path with location marker](https://www.freepik.com/free-vector/airplane-flight-route-path-with-location-marker_428500120.htm), obtained through Magnific Stock. Adapted by removing the background and applying a monochrome tint.

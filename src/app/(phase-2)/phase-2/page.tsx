@@ -1,8 +1,7 @@
 import { HomeOrganizer } from '@/components/home-organizer';
 import { TravelGlowIntro } from '@/components/travel-glow-intro';
 import { TravelGlowVoting } from '@/components/travel-glow-voting';
-import { UiIcon } from '@/components/ui-icon';
-import { VietnamNowStatus } from '@/components/vietnam-now-status';
+import { VietnamNowSeries } from '@/components/vietnam-now-series';
 
 
 import type { Metadata } from 'next';
@@ -71,44 +70,7 @@ export default function Phase2HomePage() {
       </HeroStage>
       <VotingBrowser id="about" />
       <TravelGlowVoting />
-      <Section id="vietnam-now" className="vietnam-now" aria-labelledby="vietnam-now-title">
-        <Container>
-          <header className="vietnam-now-heading">
-            <h2 id="vietnam-now-title" className="type-display-l">Vietnam Now</h2>
-            <p>Theo chân các TikToker và KOL khám phá điểm đến, nhà hàng và khu nghỉ dưỡng nổi tiếng của Việt Nam qua từng tập.</p>
-          </header>
-          <div className="vietnam-now-series">
-          <article className="vietnam-now-episode" aria-labelledby="vietnam-now-featured">
-            <div className="vietnam-now-player">
-              <iframe
-                src="https://drive.google.com/file/d/1FwnYyWrRtxenRSTjjB1ThdFVn5jXO1FE/preview"
-                title="Vietnam Now — Tập 1: Quỳnh Tít"
-                loading="lazy"
-                allowFullScreen
-              />
-            </div>
-            <div className="vietnam-now-caption">
-              <h3 id="vietnam-now-featured" className="type-heading-3">Quỳnh Tít</h3>
-              <div className="vietnam-now-labels">
-                <span className="vietnam-now-badge vietnam-now-badge--episode">Tập 1</span>
-                <span className="vietnam-now-badge">Phát sóng <time dateTime="2026-12-10">10/12</time></span>
-                <VietnamNowStatus releaseDay="2026-12-10" />
-              </div>
-            </div>
-          </article>
-          <aside className="vietnam-now-schedule" aria-labelledby="vietnam-now-schedule-title">
-            <h3 id="vietnam-now-schedule-title" className="type-heading-3">Sắp phát sóng</h3>
-            <div className="vietnam-now-upcoming">
-              <span className="vietnam-now-upcoming-icon"><UiIcon name="calendar" size={22} /></span>
-              <div>
-                <h4>Các tập tiếp theo</h4>
-                <p>Lịch phát sóng sẽ được công bố sau.</p>
-              </div>
-            </div>
-          </aside>
-          </div>
-        </Container>
-      </Section>
+      <VietnamNowSeries />
       <Section id="journey" className="home-journey">
         <Container>
           <div className="home-section-title"><h2 className="type-display-l">Agenda<span className="home-agenda-title-line"> sự kiện</span></h2><TextLink className="home-agenda-rules-cta" href="/the-le">Xem thể lệ</TextLink></div>
