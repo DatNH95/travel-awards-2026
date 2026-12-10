@@ -3,9 +3,40 @@
   --series-muted: #e0cbdc;
   --series-rim: #83617f;
   --series-panel: #39223d;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   padding-block: clamp(2.5rem, 6vw, 4.5rem);
   color: var(--series-ink);
   background: radial-gradient(ellipse at 10% 0%, #733b5a, transparent 65%), linear-gradient(135deg, #3b2042, #24162d);
+}
+
+.home-phase-2 .vietnam-now::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 28% 28%, rgb(224 111 147 / 25%), transparent 42%),
+    radial-gradient(ellipse at 75% 72%, rgb(157 113 218 / 23%), transparent 46%);
+}
+
+@keyframes vietnam-now-light-drift {
+  from { transform: translate3d(-7%, -4%, 0) scale(1); }
+  to { transform: translate3d(8%, 5%, 0) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-phase-2 .vietnam-now { view-timeline-name: --vietnam-now-view; }
+
+    .home-phase-2 .vietnam-now::before {
+      animation: vietnam-now-light-drift 1ms ease-in-out both;
+      animation-timeline: --vietnam-now-view;
+      animation-range: cover;
+    }
+  }
 }
 
 .vietnam-now-heading {
@@ -41,17 +72,22 @@
 
 .vietnam-now-player {
   aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
   background: #101921;
 }
 
 .vietnam-now-player iframe {
   display: block;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
   inline-size: 100%;
-  block-size: 100%;
+  block-size: calc(100% + 52px);
   border: 0;
-  /* Mask Drive's pop-out corner while leaving playback controls visible. */
-  clip-path: polygon(0 0, calc(100% - 52px) 0, calc(100% - 52px) 52px, 100% 52px, 100% 100%, 0 100%);
 }
+
+.vietnam-now-player iframe:fullscreen { position: static; block-size: 100%; }
 
 .vietnam-now-caption {
   display: flex;
@@ -138,6 +174,11 @@
 }
 
 @media (max-width: 767px) {
+  .home-phase-2 :is(.travel-glow-voting-heading, .vietnam-now-heading) p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
   .vietnam-now-series { grid-template-columns: minmax(0, 1fr); }
   .vietnam-now-caption { flex-direction: column; align-items: flex-start; }
   .vietnam-now-labels { justify-content: flex-start; }

@@ -67,6 +67,7 @@ export function flattenStyles(css) {
     .replace(/\.section(?![\w-])/g, '.section-travel-awards-2026')
     .replace(/(^|\n)([ \t]*)\.section-travel-awards-2026 \{/g, '$1$2.section-travel-awards-2026, .section {')
     .replaceAll('__HANDOFF_SECTION_SELECTORS__', '.section-travel-awards-2026, .section')
+    .replaceAll('.home.home-phase-2 main > section', '.home.home-phase-2 > .wrap-homepage > section')
     .replace(/\.home main > \[id\]|\.home > section\[id\](?!, \.home > \.wrap-homepage)/g, '.home > section[id], .home > .wrap-homepage > section[id]')
     .replace(/\.nomination main > /g, '.nomination > ')
     .replace(/\.nomination main /g, '.nomination > section ')

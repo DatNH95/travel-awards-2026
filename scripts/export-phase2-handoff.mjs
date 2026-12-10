@@ -97,7 +97,14 @@ try {
   for(const [index,[route,file]] of selectedRoutes.entries()) {
     await page.goto(base+route,{waitUntil:'networkidle'});
     let extraPanel=null;
+    let initialEntries=null;
     if(file==='index.html') {
+      const more=page.locator('.travel-glow-more button');
+      if(await more.count()){
+        initialEntries=await page.locator('#travel-glow-entry-list > article').count();
+        await more.click();
+        await page.waitForFunction(count=>document.querySelectorAll('#travel-glow-entry-list > article').length>count,initialEntries);
+      }
       const tabs=page.locator('.home-award-tabs [role=tab]');
       if(await tabs.count()) {
         await tabs.nth(1).click();
@@ -121,7 +128,7 @@ try {
       if(await firstThumbnail.count())await firstThumbnail.click();
     }
     await page.evaluate(()=>new Promise(resolve=>{scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(resolve));}));
-    let html=await page.evaluate(({extraPanel,detail,credits})=>{
+    let html=await page.evaluate(({extraPanel,detail,credits,initialEntries})=>{
       const doc=document.cloneNode(true);
       doc.querySelectorAll('.voting-survey-modal').forEach(node=>node.remove());
       doc.querySelectorAll('source[srcset]').forEach(node=>node.setAttribute('srcset',node.getAttribute('srcset').replace(/(^|,\s*)\/assets\//g,'$1assets/')));
@@ -138,6 +145,18 @@ try {
       });
       doc.querySelectorAll('.home-award-count').forEach(node=>node.textContent='15');
       doc.querySelectorAll('.vietnam-now-badge--on-air').forEach(node=>node.remove());
+      if(initialEntries!==null){
+        const list=doc.querySelector('#travel-glow-entry-list');
+        for(const card of [...list.children].slice(initialEntries)){card.hidden=true;card.dataset.extraEntry='';}
+        const more=doc.querySelector('.travel-glow-more button');
+        more.setAttribute('aria-expanded','false');
+        more.firstChild.textContent='Xem thêm ';
+      }
+      doc.querySelectorAll('.travel-glow-captcha').forEach(dialog=>{
+        dialog.querySelector('.travel-glow-captcha-check').textContent='Đây là bản xem thử. reCAPTCHA được xác minh trên ứng dụng.';
+        dialog.querySelector('.travel-glow-captcha-check + p[role=status]')?.remove();
+        dialog.querySelector('button[type=submit]').disabled=false;
+      });
       window.flattenHandoffDocument(doc);
       for(const name of ['tokens','font','base','voting','home','icons']){const link=doc.createElement('link');link.rel='stylesheet';link.href=`css/${name}.css`;doc.head.append(link);}
       for(const name of ['data','handoff','survey']){const script=doc.createElement('script');script.src=`js/${name}.js`;script.defer=true;doc.head.append(script);}
@@ -148,7 +167,7 @@ try {
       doc.querySelectorAll('[id]').forEach(node=>{if(/^_R_|^:R/.test(node.id))ids.set(node.id,`phase2-control-${++n}`);});
       doc.querySelectorAll('*').forEach(node=>{for(const attr of ['id','for','aria-controls','aria-labelledby','aria-describedby'])if(node.hasAttribute(attr))node.setAttribute(attr,node.getAttribute(attr).split(' ').map(value=>ids.get(value)||value).join(' '));});
       return '<!doctype html>\n'+doc.documentElement.outerHTML;
-    },{extraPanel,detail,credits:Object.fromEntries(galleryCredits)});
+    },{extraPanel,detail,credits:Object.fromEntries(galleryCredits),initialEntries});
     html=portable(html).replace(/><(?=\/?(?:html|head|body|header|footer|nav|section|article|aside|div|form|fieldset|ul|ol|li|h[1-6]|p|dialog|link|meta|script)\b)/g,'>\n<');
     for(let attempt=0;;attempt++) {
       try {await fs.writeFile(path.join(out,file),html.replace(/[ \t]+$/gm,''));break;}

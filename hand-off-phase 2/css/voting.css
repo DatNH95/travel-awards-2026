@@ -93,8 +93,6 @@
 .home-phase-2 .voting-filter-toolbar, .voting-site .voting-filter-toolbar { position: sticky; top: 0; z-index: 60; transition: box-shadow 200ms ease; }
 :is(.home-phase-2,.voting-site) .voting-filter-toolbar[data-sticky=true] { box-shadow: 0 8px 24px color-mix(in srgb,var(--color-text-primary) 14%,transparent), 0 2px 6px color-mix(in srgb,var(--color-text-primary) 6%,transparent); }
 @media (prefers-reduced-motion: reduce) { :is(.home-phase-2,.voting-site) .voting-filter-toolbar { transition: none; } }
-.voting-card-count { border-top: var(--home-rule); padding-top: 10px; margin-top: 12px; font-size: 14px; line-height: 1.4; color: var(--color-text-primary); }
-.voting-card-count strong { color: var(--color-action-primary); font-weight: 700; }
 .voting-card-confirmation { margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--color-action-secondary); }
 .voting-survey-trigger:hover:not(:disabled), .voting-survey-trigger:active:not(:disabled) { background: color-mix(in srgb,var(--color-action-primary) 80%,var(--color-surface-primary)); }
 .voting-survey-trigger:disabled { background: var(--color-disabled-surface); color: var(--color-disabled-text); border-color: var(--color-border-default); cursor: not-allowed; }
@@ -331,7 +329,7 @@
 .travel-glow-entry-actions strong { color:var(--color-action-primary); }
 .travel-glow-entry-success { margin-top:10px; font-size:13px; color:var(--color-action-secondary); }
 .travel-glow-voting-note { margin-top:16px; font-size:12px; line-height:1.5; color:var(--color-text-secondary); }
-@media(max-width:767px) { .travel-glow-voting-heading { flex-direction:column; gap:12px; margin-bottom:24px; } .travel-glow-voting-heading h2 { font-size:28px; } .travel-glow-voting-heading > a { margin-top:0; } }
+@media(max-width:767px) { .travel-glow-voting-heading { flex-direction:column; gap:8px; margin-bottom:20px; } .travel-glow-voting-heading > a { margin-top:0; } }
 .travel-glow-entry-actions { flex-direction:column; align-items:stretch; gap:14px; }
 .travel-glow-entry-actions > p { display:flex; justify-content:center; align-items:center; gap:8px; font-size:16px; }
 .travel-glow-entry-actions > p .ui-icon { color:var(--color-action-primary); }
@@ -447,6 +445,34 @@
 
 .travel-glow-entry-actions > p,.travel-glow-entry-actions strong { font-size:var(--text-body-small); line-height:1.4; }
 .travel-glow-entry-actions strong { font-size:24px; line-height:1.2; font-weight:700; }
+
+.travel-glow-captcha {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(26rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: 1rem;
+  background: var(--color-surface-primary);
+  color: var(--color-text-primary);
+  z-index: 1001;
+}
+.travel-glow-captcha-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgb(15 23 42 / 55%); }
+.travel-glow-captcha-check {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-block: 1rem .5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.travel-glow-captcha-check input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--color-action-primary); }
+.travel-glow-captcha-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1.25rem; }
+.travel-glow-more { display: flex; justify-content: center; margin-block-start: 1.5rem; }
+.travel-glow-more [aria-expanded="true"] .ui-icon { transform: rotate(180deg); }
 
 /* Keep the line breaks submitted in public profile descriptions. */
 .voting-dossier-paragraphs p { white-space:pre-line; }
@@ -1380,9 +1406,40 @@ img, svg { max-width: 100%; vertical-align: middle; }
   --series-muted: #e0cbdc;
   --series-rim: #83617f;
   --series-panel: #39223d;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   padding-block: clamp(2.5rem, 6vw, 4.5rem);
   color: var(--series-ink);
   background: radial-gradient(ellipse at 10% 0%, #733b5a, transparent 65%), linear-gradient(135deg, #3b2042, #24162d);
+}
+
+.home-phase-2 .vietnam-now::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 28% 28%, rgb(224 111 147 / 25%), transparent 42%),
+    radial-gradient(ellipse at 75% 72%, rgb(157 113 218 / 23%), transparent 46%);
+}
+
+@keyframes vietnam-now-light-drift {
+  from { transform: translate3d(-7%, -4%, 0) scale(1); }
+  to { transform: translate3d(8%, 5%, 0) scale(1.12); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-phase-2 .vietnam-now { view-timeline-name: --vietnam-now-view; }
+
+    .home-phase-2 .vietnam-now::before {
+      animation: vietnam-now-light-drift 1ms ease-in-out both;
+      animation-timeline: --vietnam-now-view;
+      animation-range: cover;
+    }
+  }
 }
 
 .vietnam-now-heading {
@@ -1418,17 +1475,22 @@ img, svg { max-width: 100%; vertical-align: middle; }
 
 .vietnam-now-player {
   aspect-ratio: 16 / 9;
+  position: relative;
+  overflow: hidden;
   background: #101921;
 }
 
 .vietnam-now-player iframe {
   display: block;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
   inline-size: 100%;
-  block-size: 100%;
+  block-size: calc(100% + 52px);
   border: 0;
-  /* Mask Drive's pop-out corner while leaving playback controls visible. */
-  clip-path: polygon(0 0, calc(100% - 52px) 0, calc(100% - 52px) 52px, 100% 52px, 100% 100%, 0 100%);
 }
+
+.vietnam-now-player iframe:fullscreen { position: static; block-size: 100%; }
 
 .vietnam-now-caption {
   display: flex;
@@ -1515,6 +1577,11 @@ img, svg { max-width: 100%; vertical-align: middle; }
 }
 
 @media (max-width: 767px) {
+  .home-phase-2 :is(.travel-glow-voting-heading, .vietnam-now-heading) p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
   .vietnam-now-series { grid-template-columns: minmax(0, 1fr); }
   .vietnam-now-caption { flex-direction: column; align-items: flex-start; }
   .vietnam-now-labels { justify-content: flex-start; }

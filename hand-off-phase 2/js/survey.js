@@ -67,12 +67,25 @@
  }
  for(const entry of entryVotes){
    if(votes.has(entry.slug))markVoted(entry);
-   entry.button.addEventListener('click',()=>{
+   const dialog=entry.actions.nextElementSibling;
+   if(!dialog?.matches('.travel-glow-captcha'))continue;
+   entry.button.addEventListener('click',()=>dialog.showModal());
+   dialog.querySelector('button[type=button]').addEventListener('click',()=>dialog.close());
+   dialog.querySelector('form').addEventListener('submit',event=>{
+     event.preventDefault();
+     dialog.close();
      votes.add(entry.slug);
      try { sessionStorage.setItem('travelGlowVotes',JSON.stringify([...votes])); } catch {}
      for(const item of entryVotes)if(item.slug===entry.slug)markVoted(item);
    });
  }
+ const more=document.querySelector('.travel-glow-more button');
+ more?.addEventListener('click',()=>{
+   const expanded=more.getAttribute('aria-expanded')==='true';
+   more.setAttribute('aria-expanded',String(!expanded));
+   more.firstChild.textContent=expanded?'Xem thêm ':'Thu gọn ';
+   document.querySelectorAll('#travel-glow-entry-list [data-extra-entry]').forEach(card=>card.hidden=expanded);
+ });
  addEventListener('pageshow',()=>{
    try {
      const saved=JSON.parse(sessionStorage.getItem('travelGlowVotes')||'[]');
