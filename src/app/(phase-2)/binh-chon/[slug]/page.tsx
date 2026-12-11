@@ -35,7 +35,15 @@ export default async function VotingDetail({params}: {params: Promise<{slug: str
           <h1>{profile.name}</h1>
           <dl className="voting-detail-meta type-body-small">
             <div><dt>Đơn vị / Cá nhân:</dt><dd>{profile.organization}</dd></div>
-            <div className="voting-detail-category"><dt className="sr-only">Hạng mục dự thi:</dt><dd><UiIcon name="trophy" /><span>{profile.category}</span></dd></div>
+            <div className="voting-detail-category">
+              <dt className="sr-only">Hạng mục dự thi:</dt>
+              <dd>
+                <Link href={`/binh-chon?category=${profile.categoryId}`}>
+                  <UiIcon name="trophy" />
+                  <span>{profile.category}</span>
+                </Link>
+              </dd>
+            </div>
           </dl>
         </header>
         <div className="voting-detail-actions">

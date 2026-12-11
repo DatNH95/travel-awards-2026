@@ -104,7 +104,7 @@ export default function Phase2HomePage() {
       <Section id="nominate" tone="brand-deep" className="home-final-cta home-final-cta--bg1">
         <HeroRouteGlow /><Container><Eyebrow>Góc nhìn từ hành trình của bạn</Eyebrow><h2 className="type-display-xl">Mỗi trải nghiệm.<br /><em>Một góc nhìn.</em></h2><p>Khám phá hồ sơ, chia sẻ cảm nhận và góp phần ghi nhận những dấu ấn du lịch Việt Nam.</p><Link href="/binh-chon" className="button button--primary home-cta">Khảo sát<CTAArrow /></Link></Container>
       </Section>
-      <HomeOrganizer />
+      <HomeOrganizer compactLabels />
     </main>
     <SiteFooter />
   </div>;

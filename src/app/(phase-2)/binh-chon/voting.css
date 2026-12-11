@@ -226,7 +226,9 @@
 .voting-detail-meta > div { display: flex; flex-wrap: wrap; column-gap: .5rem; }
 .voting-detail-meta dt { color: var(--color-text-secondary); }
 .voting-detail-meta dd { margin: 0; font-weight: 600; }
-.voting-detail-category dd { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; padding: .5rem .875rem; border: var(--home-rule); border-radius: var(--radius-control); background: var(--color-surface-brand-soft); color: var(--color-text-brand); font-weight: 500; }
+.voting-detail-category dd:not(:has(> a)),
+.voting-detail-category dd > a { display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; padding: .5rem .875rem; border: var(--home-rule); border-radius: var(--radius-control); background: var(--color-surface-brand-soft); color: var(--color-text-brand); font-weight: 500; }
+.voting-detail-category dd > a:is(:hover, :focus-visible) { text-decoration: underline; }
 .voting-detail-category svg { flex-shrink: 0; }
 .voting-detail-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem; padding-top: 1.5rem; border-top: var(--home-rule); }
 .voting-detail-survey { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
