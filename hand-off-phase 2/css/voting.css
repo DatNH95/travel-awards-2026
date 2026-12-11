@@ -1511,10 +1511,35 @@ img, svg { max-width: 100%; vertical-align: middle; }
 
 .vietnam-now-player iframe:fullscreen { position: static; block-size: 100%; }
 
+.vietnam-now-open-video { display: none; }
+
 /* Drive's embedded player uses a minimum height of 300px for its controls. */
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .vietnam-now-player:has(> iframe) { inline-size: 100%; min-block-size: 300px; }
   .vietnam-now-player iframe { block-size: 100%; }
+}
+
+/* iOS WebKit clips the Drive player controls in the embedded view. */
+@supports (-webkit-touch-callout: none) {
+  .vietnam-now-player:has(> .vietnam-now-open-video) { min-block-size: 0; }
+  .vietnam-now-player > iframe:has(+ .vietnam-now-open-video) { display: none; }
+  .vietnam-now-open-video {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    padding: 1rem;
+    background: #123a54;
+    color: var(--color-text-inverse);
+    font-weight: 600;
+    text-align: center;
+  }
+  .vietnam-now-open-video:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+  }
 }
 
 .vietnam-now-caption {

@@ -21,6 +21,9 @@ export function VietnamNowSeries() {
   const isReleased = (item: typeof episode) =>
     item.publishImmediately || now >= Date.parse(`${item.date}T${item.time ?? '00:00'}:00+07:00`);
   const dateLabel = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+  const driveUrl = episode.driveId && isReleased(episode)
+    ? `https://drive.google.com/file/d/${episode.driveId}`
+    : null;
 
   function selectEpisode(index: number) {
     if (index === selected) return;
@@ -45,14 +48,20 @@ export function VietnamNowSeries() {
         <div className="vietnam-now-series">
           <article ref={featuredRef} className="vietnam-now-episode" aria-labelledby="vietnam-now-featured" tabIndex={-1}>
             <div className="vietnam-now-player">
-              {episode.driveId && isReleased(episode) ? (
-                <iframe
-                  key={episode.number}
-                  src={`https://drive.google.com/file/d/${episode.driveId}/preview`}
-                  title={`Vietnam Now — Tập ${episode.number}: ${episode.title}`}
-                  loading="lazy"
-                  allowFullScreen
-                />
+              {driveUrl ? (
+                <>
+                  <iframe
+                    key={episode.number}
+                    src={`${driveUrl}/preview`}
+                    title={`Vietnam Now — Tập ${episode.number}: ${episode.title}`}
+                    loading="lazy"
+                    allowFullScreen
+                  />
+                  <a className="vietnam-now-open-video" href={`${driveUrl}/view`} target="_blank" rel="noopener noreferrer">
+                    <span className="vietnam-now-play-icon" aria-hidden="true" />
+                    <span>Xem video trên Google Drive</span>
+                  </a>
+                </>
               ) : (
                 <div className="vietnam-now-player-placeholder">
                   <Image className="vietnam-now-poster" src="/assets/key-visual/BG1.png" alt="" fill sizes="(max-width: 767px) 100vw, 1200px" />
