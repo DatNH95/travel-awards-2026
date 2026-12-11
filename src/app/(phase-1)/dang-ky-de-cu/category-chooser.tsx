@@ -13,7 +13,7 @@ const profiles = [
   { label: 'Lữ hành / hàng không', ids: ['tru-cot-2', 'tru-cot-5'] },
   { label: 'Trải nghiệm / ẩm thực', ids: ['tru-cot-6', 'tien-phong-4', 'tien-phong-7'] },
   { label: 'Sáng kiến / công nghệ', ids: ['tien-phong-2', 'tien-phong-3', 'tien-phong-4', 'tien-phong-5'] },
-  { label: 'Cộng đồng / quảng bá', ids: ['tien-phong-6', 'tien-phong-9'] },
+  { label: 'Cộng đồng / quảng bá', ids: ['tien-phong-6', 'tien-phong-8', 'tien-phong-9'] },
 ];
 const hints: Record<string, string> = {
   'tru-cot-1': 'Tỉnh, thành phố · hồ sơ do cơ quan quản lý chính thức nộp',
@@ -29,6 +29,7 @@ const hints: Record<string, string> = {
   'tien-phong-5': 'Giải pháp công nghệ số đang vận hành trong du lịch',
   'tien-phong-6': 'Làng, mô hình du lịch có sự tham gia của cộng đồng',
   'tien-phong-7': 'Nhà hàng, thương hiệu hoặc điểm đến ẩm thực du lịch',
+  'tien-phong-8': 'Cá nhân có hoạt động truyền thông, quảng bá du lịch Việt Nam',
   'tien-phong-9': 'Chiến dịch quảng bá du lịch có mục tiêu và kết quả cụ thể',
 };
 

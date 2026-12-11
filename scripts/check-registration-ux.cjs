@@ -24,7 +24,7 @@ function load(filename) {
 }
 const ux = load(path.join(base, 'registration-ux.ts'));
 const { categoryCriteria } = load(path.join(base, 'category-criteria.ts'));
-const { nominationFields, complianceStatements } = load(path.join(base, 'registration-data.ts'));
+const { nominationFields, nominationFieldsFor, complianceStatements } = load(path.join(base, 'registration-data.ts'));
 assert.equal(ux.normalizeCategorySearch('Điểm ĐẾN du lịch'), 'diem den du lich');
 assert.equal(ux.sanitizePhone('abc+84 (912) 34x56y78'), '+84 (912) 345678');
 for (const value of ['javascript:alert(1)', 'https://', 'https://bad host.com', 'https://user:pass@example.com']) assert.ok(ux.urlError(value), value);
@@ -43,6 +43,11 @@ for (const count of [1, 249, 250, 251]) {
 for (const [selection, config] of Object.entries(categoryCriteria)) {
   const draft = { values: { 'registration-0': 'Đơn vị kiểm thử', 'registration-1': 'Doanh nghiệp', 'registration-2': 'Địa chỉ kiểm thử', 'representative-0': 'Người kiểm thử', 'representative-2': '0912345678', 'representative-3': 'qa@example.com', 'destination-0': 'Cơ quan kiểm thử', 'nominee-0': 'Đề cử kiểm thử', 'nominee-1': Array(250).fill('từ').join(' '), 'nominee-2': Array(250).fill('từ').join(' '), 'nominee-3': 'Điểm khác biệt', 'full-dossier-link': 'https://example.com/dossier' }, files: {}, checks: {} };
   for (const key of ['folder-introduction', 'folder-legal', 'folder-images', 'folder-evidence', 'folder-access', 'folder-menu']) draft.checks[key] = true;
+  for (const [prefix, fields] of [['nominee', nominationFieldsFor(selection)], [`professional-${selection}`, config.fields], [`narrative-${selection}`, config.narratives]]) {
+    fields.forEach((field, index) => {
+      if (field.label.endsWith('*')) draft.values[`${prefix}-${index}`] = 'Thông tin kiểm thử';
+    });
+  }
   [...config.conditions, ...complianceStatements].forEach((_, i) => { draft.checks[`compliance-${selection}-${i}`] = true; });
   for (let part = 0; part < 6; part++) {
     assert.equal(ux.partIssues(part, selection, draft).length, 0, `${selection}, part ${part}`);
@@ -66,5 +71,5 @@ for (const [selection, config] of Object.entries(categoryCriteria)) {
     assert.equal(ux.partIssues(2, selection, draft).length, 0);
   }
 }
-console.log('PASS: phone/URL/word boundaries, 13 category journeys × 6 validated parts, folder-only evidence with legacy draft protection, social channels and food menu.');
+console.log('PASS: phone/URL/word boundaries, 15 category journeys × 6 validated parts, folder-only evidence with legacy draft protection, social channels and food menu.');
 

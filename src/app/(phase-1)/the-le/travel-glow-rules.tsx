@@ -18,6 +18,7 @@ const schedule = [
 ];
 const voting = [
   '- Độc giả truy cập Landing Page Travel Awards và đăng nhập tài khoản MyVNEID để tham gia bình chọn cho các bài dự thi.',
+  '- Mỗi tài khoản MyVNEID được bình chọn cho nhiều bài dự thi, tối đa 01 lượt bình chọn cho mỗi bài.',
   '- Thời gian mở cổng bình chọn: từ 00:00 ngày 22/12/2026 đến hết 23:59 ngày 05/01/2027 (giờ Việt Nam).',
   'Cách thức tính điểm:',
   'Kết quả của nhóm giải Bình chọn được xác định dựa trên tổng số lượt bình chọn hợp lệ của mỗi bài dự thi tại thời điểm kết thúc chương trình.',

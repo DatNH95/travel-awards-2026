@@ -734,6 +734,24 @@ export const categoryCriteria: Record<string, CategoryCriteria> = {
     },
     "menuRequired": true
   },
+  "Gương mặt truyền thông du lịch của năm (Đại sứ)": {
+    audience: 'Cá nhân (nghệ sĩ, KOL, nhà sáng tạo nội dung, nhà báo) có hoạt động truyền thông/quảng bá về du lịch Việt Nam.',
+    conditions: ['Cá nhân có hoạt động truyền thông hoặc quảng bá du lịch Việt Nam trong kỳ xét giải.'],
+    fields: [
+      { label: 'Hoạt động truyền thông du lịch', type: 'textarea', help: 'Nêu tên hoạt động, thời gian triển khai và đường dẫn nội dung tiêu biểu.' },
+      { label: 'Kênh truyền thông chính thức', type: 'textarea' },
+      { label: 'Số liệu tiếp cận và tương tác', type: 'textarea', help: 'Ghi nền tảng, kỳ đo, quy mô kênh và kết quả tiếp cận, tương tác.' },
+    ],
+    narratives: [
+      { label: 'Tính sáng tạo, tiên phong trong cách truyền tải nội dung du lịch', type: 'textarea', maxWords: 250 },
+      { label: 'Tính xác thực, phù hợp với hình ảnh ngành du lịch', type: 'textarea', maxWords: 250 },
+      { label: 'Hiệu quả lan tỏa đo lường được (reach, engagement – chuẩn hóa theo quy mô)', type: 'textarea', maxWords: 250 },
+      { label: 'Mức độ yêu thích, tin tưởng của công chúng (bình chọn có kiểm soát)', type: 'textarea', maxWords: 250 },
+    ],
+    evidence: ['Đường dẫn hoặc bản lưu nội dung quảng bá du lịch tiêu biểu', 'Báo cáo hoặc ảnh chụp số liệu tiếp cận, tương tác theo nền tảng'],
+    images: { min: 3, max: 10 },
+    menuRequired: false,
+  },
   "Chiến dịch quảng bá du lịch của năm": {
     "audience": "Địa phương, doanh nghiệp hoặc tổ chức thực hiện chiến dịch truyền thông/marketing du lịch về điểm đến Việt Nam trong năm.",
     "conditions": [

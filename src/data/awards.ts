@@ -21,8 +21,10 @@ export const pioneeringCategories = [
 
 export const awardGroups = [{ name: 'Trụ cột', categories: pillarCategories }, { name: 'Tiên phong', categories: pioneeringCategories }];
 
+const organizerOnlyCategories: readonly string[] = [];
+
 export function isOrganizerNominated(category: string) {
-  return category === pioneeringCategories[7];
+  return organizerOnlyCategories.includes(category);
 }
 
 export function awardCategoryId(groupIndex: number, categoryIndex: number) {

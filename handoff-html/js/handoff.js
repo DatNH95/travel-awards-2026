@@ -5,10 +5,9 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const categoryIds = ['tru-cot-1','tru-cot-2','tru-cot-3','tru-cot-4','tru-cot-5','tru-cot-6',
     'tien-phong-1','tien-phong-2','tien-phong-3','tien-phong-4','tien-phong-5','tien-phong-6','tien-phong-7','tien-phong-8','tien-phong-9'];
-  const radioCategoryIds = categoryIds.filter(id => id !== 'tien-phong-8');
   const category = new URLSearchParams(location.search).get('category') || location.pathname.match(/dang-ky-((?:tru-cot|tien-phong)-\d+)\.html$/)?.[1];
   const radios = $$('input[name="award-category"]');
-  let selectedCategory = radioCategoryIds.includes(category) ? category : null;
+  let selectedCategory = categoryIds.includes(category) ? category : null;
   for (const list of $$('[role=tablist]')) {
     const tabs = $$('[role=tab]', list);
     function activate(index, focus = false) {
@@ -32,7 +31,7 @@
   }
   function selectCategory(index) {
     if (!radios[index] || radios[index].disabled) return;
-    selectedCategory = radioCategoryIds[index];
+    selectedCategory = categoryIds[index];
     radios.forEach((radio, i) => { radio.checked = i === index; radio.closest('label').dataset.selected = String(i === index); });
     $$('.nomination-choice-mobile-status,.nomination-choice-desktop-status').forEach(status => {
       const name = document.createElement('strong'); name.textContent = radios[index].value;
@@ -41,7 +40,7 @@
     const next = radios[0]?.closest('form').querySelector('button[type=submit]');
     if (next) next.disabled = false;
   }
-  if (selectedCategory && radios.length) selectCategory(radioCategoryIds.indexOf(selectedCategory));
+  if (selectedCategory && radios.length) selectCategory(categoryIds.indexOf(selectedCategory));
   radios.forEach((radio, index) => radio.addEventListener('change', () => selectCategory(index)));
   const choiceForm = radios[0]?.closest('form');
   choiceForm?.addEventListener('submit', event => {
@@ -51,6 +50,8 @@
   const dialogByLabel = {
     'Lưu lại hồ sơ': 'nomination-save-title', 'Lưu hồ sơ': 'nomination-save-title', 'Kiểm tra email': 'nomination-email-title'
   };
+  const confirmationCategory = location.pathname.match(/\/xac-nhan-(tien-phong-[18])\.html$/)?.[1];
+  const editUrl = confirmationCategory ? 'dang-ky-'+confirmationCategory+'.html' : 'chinh-sua-ho-so.html';
   $$('button').forEach(button => {
     const label = button.textContent.trim();
     const title = dialogByLabel[label];
@@ -59,8 +60,17 @@
     if (label === 'Đã hiểu') button.addEventListener('click', () => button.closest('dialog')?.close());
     if (label.includes('Quay lại')) button.addEventListener('click', () => { location.href = 'dang-ky-de-cu.html'; });
     if (label.includes('Xem lại hồ sơ')) button.addEventListener('click', () => { location.href = 'xac-nhan.html'; });
-    if (label.includes('Chỉnh sửa hồ sơ')) button.addEventListener('click', () => { location.href = location.pathname.endsWith('/xac-nhan-tien-phong-1.html') ? 'dang-ky-tien-phong-1.html' : 'chinh-sua-ho-so.html'; });
+    if (label.includes('Chỉnh sửa hồ sơ') || (confirmationCategory && label === 'Chỉnh sửa' && button.matches('.nomination-actions button'))) {
+      button.addEventListener('click', () => { location.href = editUrl; });
+    }
   });
+  if (confirmationCategory) {
+    $$('.nomination-confirmation-form .nomination-text-action').forEach((button, index) => {
+      button.addEventListener('click', () => {
+        location.href = index ? 'dang-ky-'+confirmationCategory+'-phan-'+(index+1)+'.html' : editUrl;
+      });
+    });
+  }
   const mobileNotice = $('.nomination-mobile-notice');
   if (mobileNotice && matchMedia('(max-width: 39.99rem)').matches) {
     try {
@@ -253,7 +263,7 @@
   form.querySelectorAll('input[type=checkbox][name^=folder-]:not([name=folder-all])').forEach(input=>input.required=true);
   if(!form.reportValidity())return;
   if(active<5)show(active+1);
-  else {for(let i=0;i<6;i++){if(!cache.has(i)){show(i);return;}if(!cache.get(i).checkValidity()){show(i);form.reportValidity();return;}}location.href=/\/dang-ky-tien-phong-1(?:-phan-\d+)?\.html$/.test(location.pathname)?'xac-nhan-tien-phong-1.html':'xac-nhan.html';}
+  else {for(let i=0;i<6;i++){if(!cache.has(i)){show(i);return;}if(!cache.get(i).checkValidity()){show(i);form.reportValidity();return;}}const category=location.pathname.match(/\/dang-ky-(tien-phong-[18])(?:-phan-\d+)?\.html$/)?.[1];location.href=category?'xac-nhan-'+category+'.html':'xac-nhan.html';}
  },true);
 })();
 

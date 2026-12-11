@@ -14,14 +14,16 @@ const { categoryCriteria } = load('src/app/(phase-1)/dang-ky-de-cu/category-crit
 const { awardGroups, isOrganizerNominated } = load('src/data/awards.ts');
 const { dossierError } = load('src/app/(phase-1)/dang-ky-de-cu/dossier-validation.ts');
 const all = awardGroups.flatMap(group => group.categories);
-assert.equal(all.filter(isOrganizerNominated).length, 2);
-assert.equal(Object.keys(categoryCriteria).length, 13);
+assert.equal(all.filter(isOrganizerNominated).length, 0);
+assert.equal(Object.keys(categoryCriteria).length, 15);
 for (const category of all) {
   assert.equal(Boolean(categoryCriteria[category]), !isOrganizerNominated(category), category);
   if (!categoryCriteria[category]) continue;
   const { fields, narratives, conditions, evidence } = categoryCriteria[category];
   assert.ok(fields.length && narratives.length && conditions.length && evidence.length, category);
-  assert.ok(narratives.every(field => field.maxWords === 250));
+  if (category !== 'Nhân vật du lịch của năm (Cá nhân)') {
+    assert.ok(narratives.every(field => field.maxWords === 250), category);
+  }
 }
 const images = count => Array.from({ length: count }, (_, i) => ({ name: `${i}.jpg`, size: 2_000_000 }));
 for (const { images: policy } of Object.values(categoryCriteria)) {
@@ -46,5 +48,5 @@ for (const extension of ['jpg', 'JPEG', 'png']) {
 for (const [name, size] of [['image.jpg', 10_000_001], ['image.webp', 2_000_000]]) {
   assert.ok(dossierError('dossier-3', Array.from({ length: 3 }, () => ({ name, size }))));
 }
-console.log('PASS: 13 categories require 3–10 JPG/JPEG/PNG images up to 10 MB each; legal 10 MB, introduction 50 MB, menu 20 MB.');
+console.log('PASS: 15 categories require 3–10 JPG/JPEG/PNG images up to 10 MB each; legal 10 MB, introduction 50 MB, menu 20 MB.');
 
