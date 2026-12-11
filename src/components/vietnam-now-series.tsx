@@ -47,21 +47,15 @@ export function VietnamNowSeries() {
         </header>
         <div className="vietnam-now-series">
           <article ref={featuredRef} className="vietnam-now-episode" aria-labelledby="vietnam-now-featured" tabIndex={-1}>
-            <div className="vietnam-now-player">
+            <div className={driveUrl && episode.portrait ? 'vietnam-now-player vietnam-now-player--portrait' : 'vietnam-now-player'}>
               {driveUrl ? (
-                <>
-                  <iframe
-                    key={episode.number}
-                    src={`${driveUrl}/preview`}
-                    title={`Vietnam Now — Tập ${episode.number}: ${episode.title}`}
-                    loading="lazy"
-                    allowFullScreen
-                  />
-                  <a className="vietnam-now-open-video" href={`${driveUrl}/view`} target="_blank" rel="noopener noreferrer">
-                    <span className="vietnam-now-play-icon" aria-hidden="true" />
-                    <span>Xem video trên Google Drive</span>
-                  </a>
-                </>
+                <iframe
+                  key={episode.number}
+                  src={`${driveUrl}/preview`}
+                  title={`Vietnam Now — Tập ${episode.number}: ${episode.title}`}
+                  loading="lazy"
+                  allowFullScreen
+                />
               ) : (
                 <div className="vietnam-now-player-placeholder">
                   <Image className="vietnam-now-poster" src="/assets/key-visual/BG1.png" alt="" fill sizes="(max-width: 767px) 100vw, 1200px" />

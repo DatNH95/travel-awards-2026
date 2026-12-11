@@ -1,4 +1,4 @@
-type Episode = { number: number; host: string; title: string; description: string; date: string; time?: string; driveId?: string; publishImmediately?: boolean };
+type Episode = { number: number; host: string; title: string; description: string; date: string; time?: string; driveId?: string; publishImmediately?: boolean; portrait?: boolean };
 
 export const vietnamNowEpisodes: readonly Episode[] = [
   {
@@ -9,7 +9,8 @@ export const vietnamNowEpisodes: readonly Episode[] = [
     "date": "2026-12-10",
     "time": "19:00",
     "driveId": "14L3nxFidexxr2Aesfs_3lz5qpFwbWR1v",
-    "publishImmediately": true
+    "publishImmediately": true,
+    "portrait": true
   },
   {
     "number": 2,
