@@ -1511,6 +1511,12 @@ img, svg { max-width: 100%; vertical-align: middle; }
 
 .vietnam-now-player iframe:fullscreen { position: static; block-size: 100%; }
 
+/* Drive's embedded player uses a minimum height of 300px for its controls. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .vietnam-now-player:has(> iframe) { inline-size: 100%; min-block-size: 300px; }
+  .vietnam-now-player iframe { block-size: 100%; }
+}
+
 .vietnam-now-caption {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
