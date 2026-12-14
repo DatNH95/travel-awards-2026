@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { TravelGlowEntry } from '@/data/travel-glow-entries';
 import { TravelGlowVote } from './travel-glow-vote';
 
-export function TravelGlowEntryCard({ entry }: { entry: TravelGlowEntry }) {
+export function TravelGlowEntryCard({ entry, showVoting = true }: { entry: TravelGlowEntry; showVoting?: boolean }) {
   const href = `/30plus-travel/${entry.slug}`;
   return <article className="voting-card travel-glow-entry">
     <Link className="voting-image" href={href} tabIndex={-1} aria-hidden="true">
@@ -14,7 +14,7 @@ export function TravelGlowEntryCard({ entry }: { entry: TravelGlowEntry }) {
         <h3><Link className="voting-card-link" href={href}>{entry.title}</Link></h3>
         <p className="voting-card-organization">{entry.author}</p>
       </div>
-      <TravelGlowVote slug={entry.slug} likes={entry.likes} />
+      {showVoting && <TravelGlowVote slug={entry.slug} likes={entry.likes} />}
     </div>
   </article>;
 }

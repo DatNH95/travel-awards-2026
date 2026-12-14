@@ -1,0 +1,40 @@
+/* Local fonts. Preserve the licenses in fonts/ and assets/icons/flaticon/NOTICE.md. */
+@font-face { font-family:HandoffNews; src:url('../fonts/merriweather/merriweather-bold.ttf') format('truetype'); font-weight:700; font-style:normal; font-display:swap; }
+@font-face {
+    font-family: "uicons-regular-rounded";
+    src: url("../assets/icons/flaticon/uicons-regular-rounded.woff2") format("woff2");
+    font-display: swap;
+}
+.news-site, .home-tin-tuc { --font-news-title:HandoffNews; }
+@font-face{font-family:rules-glow-uicons;src:url('../assets/icons/flaticon/uicons-regular-rounded.woff2') format('woff2');font-display:swap}
+@font-face { font-family: "uicons-regular-rounded"; src: url("../assets/icons/flaticon/uicons-regular-rounded.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "uicons-brands"; src: url("../assets/icons/flaticon/uicons-brands.woff2") format("woff2"); font-display: swap; }
+
+
+body { font-family: var(--font-body); }
+
+.type-display-xl, .type-display-l, .type-heading-1, .type-heading-2, .type-heading-3 { font-family: var(--font-display); }
+
+.type-news-title { font-family: var(--font-body); }
+
+.type-news-title-secondary { font-family: var(--font-body); }
+.home-timeline-date { font-family: var(--font-body); }
+.home-timeline-date span { font-family: var(--font-body); }
+.home-awards-count > span { font-family: var(--font-display); }
+.home-award-tabs button { font-family: var(--font-display); }
+.home-award-tabs sup { font-family: var(--font-body); }
+.home-award-list li > span:nth-child(2) { font-family: var(--font-display); }
+.home-award-category-link { font-family: var(--font-display); }
+.home-minitalk-grid h2 { font-family: var(--font-display); }
+.home-footer { font-family: var(--font-body); }
+.home-tin-tuc .home-news-item h3 { font-family: var(--font-news-title), Georgia, serif; }
+@font-face {
+    font-family: "uicons-regular-rounded";
+    src: url('../assets/icons/flaticon/uicons-regular-rounded.woff2') format('woff2');
+    font-display: swap;
+}
+@font-face {
+    font-family: "uicons-brands";
+    src: url('../assets/icons/flaticon/uicons-brands.woff2') format('woff2');
+    font-display: swap;
+}

@@ -17,6 +17,7 @@
   }
   function applyCompleted() {
     $$('.voting-survey-trigger').forEach(button=>{
+      if(data.acceptingResponses===false){button.disabled=true;return;}
       const slug=slugOf(button.closest('.voting-card')||document.createElement('div'))||document.body.dataset.profile;
       if(!slug)return;
       button.dataset.profile=slug;

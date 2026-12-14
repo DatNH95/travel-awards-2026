@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './primitives';
 import { UiIcon } from './ui-icon';
 import { votingProfiles } from '@/data/voting';
+import { acceptingResponses } from '@/data/travel-awards-survey.json';
 import type { VotingProfile } from '@/data/voting';
 import { useVotingSession } from './voting-session';
 import { SurveyHistory } from './voting-questionnaire/survey-history';
@@ -21,7 +22,15 @@ const steps = [
   {id:'rating',title:'Đánh giá',description:'Đánh giá mức độ hài lòng.'},
   {id:'completion',title:'Hoàn thành',description:'Xem lại phản hồi.'},
 ];
-export function VotingSurvey({ profile, label = 'Khảo sát' }: { profile: Pick<VotingProfile,'name'|'slug'|'categoryId'>; label?: string }) {
+type VotingSurveyProps = { profile: Pick<VotingProfile, 'name' | 'slug' | 'categoryId'>; label?: string };
+
+export function VotingSurvey(props: VotingSurveyProps) {
+  return acceptingResponses
+    ? <ActiveVotingSurvey {...props} />
+    : <Button className="voting-survey-trigger" disabled>{props.label ?? 'Khảo sát'}</Button>;
+}
+
+function ActiveVotingSurvey({ profile, label = 'Khảo sát' }: VotingSurveyProps) {
   const {history,completed,completedProfiles,finish} = useVotingSession();
   const previous = completedProfiles[profile.categoryId]?.includes(profile.slug);
   const [categoryId,setCategoryId]=useState(profile.categoryId);

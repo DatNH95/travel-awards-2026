@@ -10,7 +10,7 @@ import { TravelGlowEntryCard } from '@/components/travel-glow-entry-card';
 import { TravelGlowVote } from '@/components/travel-glow-vote';
 import { VotingDetailGallery, VotingDetailShare } from '@/components/voting-detail-media';
 import { VotingRelatedSlider } from '@/components/voting-related-profiles';
-import { travelGlowEntries } from '@/data/travel-glow-entries';
+import { travelGlowEntries, travelGlowWinnerPreviews } from '@/data/travel-glow-entries';
 import '@/app/home.css';
 import '../../binh-chon/voting.css';
 import './detail.css';
@@ -18,27 +18,28 @@ import './detail.css';
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return travelGlowEntries.map(({ slug }) => ({ slug }));
+  return travelGlowWinnerPreviews.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const entry = travelGlowEntries.find(item => item.slug === slug);
+  const entry = travelGlowWinnerPreviews.find(item => item.slug === slug);
   return { title: entry ? `${entry.title} — 30Plus Travel Glow` : 'Không tìm thấy bài thi' };
 }
 
 export default async function TravelGlowDetail({ params }: Props) {
   const { slug } = await params;
-  const entry = travelGlowEntries.find(item => item.slug === slug);
+  const entry = travelGlowWinnerPreviews.find(item => item.slug === slug);
   if (!entry) notFound();
+  const isGalaFixture = !travelGlowEntries.some(item => item.slug === slug);
 
   return <div className="home voting-site surface surface--primary">
     <SiteHeader phase="voting" />
     <main id="main" className="travel-glow-detail voting-detail">
       <Container>
         <nav className="voting-breadcrumb type-body-small" aria-label="Breadcrumb">
-          <Link href="/phase-2">Trang chủ</Link><span aria-hidden="true">/</span>
-          <Link href="/phase-2#participate">30Plus Travel Glow</Link>
+          <Link href={isGalaFixture ? '/phase-3' : '/phase-2'}>Trang chủ</Link><span aria-hidden="true">/</span>
+          <Link href={isGalaFixture ? '/phase-3#travel-glow-winners' : '/phase-2#participate'}>30Plus Travel Glow</Link>
         </nav>
         <div className="voting-detail-layout">
           <article className="voting-detail-main">
@@ -50,12 +51,12 @@ export default async function TravelGlowDetail({ params }: Props) {
                 <div className="voting-detail-category"><dt className="sr-only">Cuộc thi:</dt><dd><UiIcon name="trophy" /><span>30Plus Travel Glow</span></dd></div>
               </dl>
             </header>
-            <div className="voting-detail-actions">
+            {!isGalaFixture && <div className="voting-detail-actions">
               <div className="voting-detail-survey travel-glow-detail-vote">
                 <TravelGlowVote slug={entry.slug} likes={entry.likes} />
               </div>
               <VotingDetailShare slug={entry.slug} basePath="/30plus-travel" />
-            </div>
+            </div>}
             <div className="voting-detail-copy">
               <section className="voting-dossier-section" aria-labelledby="travel-glow-story">
                 <h2 id="travel-glow-story">Câu chuyện dự thi</h2>
@@ -74,7 +75,7 @@ export default async function TravelGlowDetail({ params }: Props) {
           </aside>
         </div>
         <VotingRelatedSlider title="Bài thi khác" itemLabel="Bài thi">
-          {travelGlowEntries.filter(item => item.slug !== slug).map(item => <TravelGlowEntryCard key={item.slug} entry={item} />)}
+          {travelGlowEntries.filter(item => item.slug !== slug).map(item => <TravelGlowEntryCard key={item.slug} entry={item} showVoting={!isGalaFixture} />)}
         </VotingRelatedSlider>
       </Container>
     </main>

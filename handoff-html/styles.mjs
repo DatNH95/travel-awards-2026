@@ -20,7 +20,7 @@ function iconDefinition(selector) {
   if (selector.includes('.nomination-guide-icon')) return true;
   return selector.split(',').every(part=>/^(?:\.home-footer-icon(?:--[\w-]+)?|\.home-minitalk-reminder-icon|\.cta-arrow|\.voting-(?:facebook|copylink|slider-arrow)-icon(?:--[\w-]+)?|\.voting-gallery-zoom\s*>\s*span|\.phase-2-scope \.ui-icon(?:::before)?|\.phase-2-scope \.ui-icon-grid(?:\s*>\s*div)?|\.phase-2-scope \.home-footer-icon--facebook)$/.test(part.trim()));
 }
-export async function packageHandoffStyles(out,{phase=1,foundation=path.resolve('handoff-html')}={}) {
+export async function packageHandoffStyles(out,{phase=1,foundation=path.resolve('handoff-html'),splitFontFamilies=false}={}) {
   const fonts=postcss.root(),icons=postcss.root();
   if(phase===2) {
     fonts.append(postcss.parse(await fs.readFile(path.join(foundation,'css/font.css'),'utf8')).nodes);
@@ -34,6 +34,14 @@ export async function packageHandoffStyles(out,{phase=1,foundation=path.resolve(
     root.walkRules(rule=>{
       if(rule.selector.includes('.news-site')&&rule.nodes.some(node=>node.prop==='--font-news-title'))moveRule(rule,fonts);
       else if(iconDefinition(rule.selector))moveRule(rule,icons);
+      else if(splitFontFamilies) {
+        const declarations=rule.nodes.filter(node=>node.type==='decl'&&node.prop==='font-family');
+        if(!declarations.length)return;
+        const copy=rule.clone({nodes:declarations.map(node=>node.clone())});
+        rule.before(copy);moveRule(copy,fonts);
+        declarations.forEach(node=>node.remove());
+        if(!rule.nodes.length)rule.remove();
+      }
     });
     root.walkAtRules(rule=>{if(rule.nodes&&!rule.nodes.length)rule.remove();});
     await fs.writeFile(file,root.toString().trim()+'\n');

@@ -38,9 +38,10 @@ if(process.argv.includes('--styles-only')) {
 }
 const categories = [...Array.from({length:6},(_,i)=>`tru-cot-${i+1}`),...Array.from({length:9},(_,i)=>`tien-phong-${i+1}`)];
 const publicProfiles=JSON.parse(await fs.readFile('src/data/voting-profiles.json','utf8'));
+const {acceptingResponses}=JSON.parse(await fs.readFile('src/data/travel-awards-survey.json','utf8'));
 const profiles = publicProfiles.map(profile=>profile.slug);
 const entrySource=await fs.readFile('src/data/travel-glow-entries.ts','utf8');
-const entries=[...entrySource.matchAll(/slug: '([a-z0-9-]+)'/g)].map(match=>match[1]);
+const entries=[...entrySource.slice(0,entrySource.indexOf('function withDemoArtwork')).matchAll(/slug: '([a-z0-9-]+)'/g)].map(match=>match[1]);
 function portable(html) {
   return html.replace(/(href|src|poster)="([^"]+)"/g,(match,attr,value)=>{
     if(value.startsWith('/assets/')||value.startsWith('/fonts/'))return `${attr}="${value.slice(1)}"`;
@@ -73,6 +74,7 @@ try {
     groups[index<6?0:1].push({id:category,name:await page.locator('.voting-results-heading h3').innerText()});
     if(!publicProfiles.some(profile=>profile.categoryId===category)){cards[category]='';continue;}
     cards[category]=await page.locator('.voting-grid').innerHTML();
+    if(!acceptingResponses)continue;
     await page.locator('.voting-survey-trigger').first().click();
     const modal=page.locator('dialog[open]');
     const screening=portable(await modal.innerHTML());
@@ -179,7 +181,7 @@ try {
       holder.querySelectorAll('img').forEach(node=>{node.removeAttribute('srcset');node.removeAttribute('sizes');});
       return holder.innerHTML;
     },cards[category]));
-    await fs.writeFile(path.join(out,'js/data.js'),'/* Public demo card templates; no private dossier fields. */\nwindow.phase2Handoff='+JSON.stringify({groups,cards,surveys,order:publicProfiles.map(profile=>profile.slug)})+';\n');
+    await fs.writeFile(path.join(out,'js/data.js'),'/* Public demo card templates; no private dossier fields. */\nwindow.phase2Handoff='+JSON.stringify({groups,cards,surveys,order:publicProfiles.map(profile=>profile.slug),acceptingResponses})+';\n');
   }
   await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({phase:2,pages:routes.map(([source,file])=>({source,file})),categories},null,2));
   if(selectedRoutes.length===routes.length){

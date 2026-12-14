@@ -6,7 +6,9 @@ import { usePathname } from 'next/navigation';
 
 import { useEffect, useState } from 'react';
 
-export function HeaderNavigation({ homePrefix = '', phase = 'voting' }: { homePrefix?: '' | '/'; phase?: 'nomination' | 'voting' }) {
+export type HomePhase = 'nomination' | 'voting' | 'gala';
+
+export function HeaderNavigation({ homeHref, homePrefix = '', phase = 'voting' }: { homeHref: string; homePrefix?: '' | '/'; phase?: HomePhase }) {
   const pathname = usePathname();
   const [active, setActive] = useState(homePrefix ? '' : '#main');
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +28,7 @@ export function HeaderNavigation({ homePrefix = '', phase = 'voting' }: { homePr
 
   return <nav aria-label="Điều hướng chính" data-scrolled={scrolled ? 'true' : undefined}>
     <div className="home-header-links">
-    <a href={phase === 'voting' ? '/phase-2#main' : '/#main'} className="home-nav-home" aria-label="Trang chủ" aria-current={active === '#main' ? 'location' : undefined}><Image src="/assets/key-visual/home.svg" alt="" aria-hidden="true" width={20} height={20} unoptimized /></a>
+    <a href={homeHref} className="home-nav-home" aria-label="Trang chủ" aria-current={active === '#main' ? 'location' : undefined}><Image src="/assets/key-visual/home.svg" alt="" aria-hidden="true" width={20} height={20} unoptimized /></a>
     <Link href="/the-le" aria-current={pathname === '/the-le' ? 'page' : undefined}>Thể lệ</Link>
     {phase === 'voting' && <Link href="/binh-chon" aria-current={pathname === '/binh-chon' || pathname.startsWith('/binh-chon/') ? 'page' : undefined}>Khảo sát</Link>}
     <Link href="/tin-tuc" aria-current={pathname === '/tin-tuc' || pathname.startsWith('/tin-tuc/') ? 'page' : undefined}>Tin tức</Link>

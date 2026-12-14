@@ -1,7 +1,9 @@
 import { votingProfiles } from './voting-demo';
 
 // Illustrative entries for the 30Plus preview.
-const entries: Array<{ slug: string; title: string; author: string; likes: number; story: string; videoUrl?: `https://${string}` }> = [
+type EntryPreview = { slug: string; title: string; author: string; likes: number; story: string; videoUrl?: `https://${string}` };
+
+const entries: EntryPreview[] = [
   { slug: 'tuoi-30-giua-bien-troi-da-nang', title: 'Tuổi 30, tôi tìm lại mình giữa biển trời Đà Nẵng', author: 'Nguyễn Minh Anh', likes: 245, story: 'Tôi dành một buổi sáng đi bộ dọc biển Đà Nẵng. Nhìn thành phố thức dậy, tôi nhận ra đã lâu mình chưa thong thả ngắm một nơi mà không vội đi tiếp.\n\nTừ chuyến ấy, tôi luôn để trống một buổi trong lịch trình để làm điều mình thích lúc đó.' },
   { slug: 'khoanh-khac-ben-gia-dinh', title: 'Một chuyến đi, những khoảnh khắc rạng rỡ bên gia đình', author: 'Trần Hoàng Nam', likes: 186, story: 'Thay vì lên lịch kín, mỗi người trong gia đình chọn một nơi muốn ghé và thay phiên dẫn đường.\n\nKhoảnh khắc tôi nhớ nhất là lúc cả nhà ngồi nghỉ bên nhau, khi chẳng ai còn để ý đến giờ.' },
   { slug: 'di-de-kham-pha', title: 'Đi để khám phá, trở về để yêu thêm cuộc sống', author: 'Lê Thảo Vy', likes: 162, story: 'Tôi thử một tuyến đường mới và hỏi người địa phương về những chỗ họ thích. Những cuộc trò chuyện ngắn khiến chuyến đi có thêm nhiều điểm dừng bất ngờ.\n\nKhi về nhà, tôi bắt đầu nhìn khu phố mình sống bằng sự tò mò tương tự.' },
@@ -19,10 +21,22 @@ const entries: Array<{ slug: string; title: string; author: string; likes: numbe
   { slug: 'buc-anh-gui-ve-nha', title: 'Bức ảnh tôi gửi về nhà', author: 'Dương Thảo An', likes: 49, story: 'Tôi chụp một bức ảnh vào cuối ngày rồi gửi về cho gia đình. Cuộc gọi sau đó trở thành một phần đáng nhớ không kém khung cảnh trong ảnh.' },
 ];
 
-export const travelGlowEntries = entries.map((entry, index) => ({
-  ...entry,
-  image: votingProfiles[index].image,
-  images: votingProfiles[index].gallery,
-}));
+function withDemoArtwork(entry: EntryPreview, index: number) {
+  return { ...entry, image: votingProfiles[index].image, images: votingProfiles[index].gallery };
+}
+
+export const travelGlowEntries = entries.map(withDemoArtwork);
+
+// Extra layout fixtures for the second batch on the Gala homepage.
+const extraGalaStories: EntryPreview[] = [
+  { slug: 'con-duong-ve-lang-chai', title: 'Con đường về làng chài', author: 'Bài dự thi minh họa', likes: 0, story: 'Tôi ra bến sớm để nhìn những chiếc thuyền trở về. Sau bữa sáng, tôi đi bộ qua làng và ghé một nhà làm nước mắm để nghe kể chuyện nghề.' },
+  { slug: 'chuyen-di-cung-nhung-nguoi-ban-cu', title: 'Chuyến đi cùng những người bạn cũ', author: 'Bài dự thi minh họa', likes: 0, story: 'Chúng tôi chọn lại một nơi từng đi với nhau. Nhiều thứ đã đổi khác, nhưng cảm giác ngồi chuyện trò bên nhau vẫn giống chuyến đi đầu tiên.' },
+  { slug: 'nang-muon-tren-dao', title: 'Nắng muộn trên đảo', author: 'Bài dự thi minh họa', likes: 0, story: 'Chiều cuối chuyến đi, tôi ở lại bãi biển thêm một lúc để chờ nắng tắt. Đó là khoảng nghỉ tôi nhớ nhất khi trở về.' },
+];
+
+export const travelGlowWinnerPreviews = [
+  ...travelGlowEntries,
+  ...extraGalaStories.map((entry, index) => withDemoArtwork(entry, travelGlowEntries.length + index)),
+];
 
 export type TravelGlowEntry = (typeof travelGlowEntries)[number];

@@ -1,14 +1,15 @@
 import { UiIcon } from '../ui-icon';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { BrandGraphic } from '../brand-graphics';
 import { Container } from './primitives';
 
 // Event sponsorship contact.
 const showEventSponsorship = true;
 
-export function SiteFooter({ homePrefix = '' }: { homePrefix?: '' | '/' }) {
+export function SiteFooter({ homePrefix = '', homeHref = '/#main', assetCredit }: { homePrefix?: '' | '/'; homeHref?: string; assetCredit?: ReactNode }) {
   return <footer className="home-footer home-footer--phase-2"><Container>
-    <div className="home-footer-navigation"><Link href="/#main" aria-label="Travel Awards — Trang chủ"><BrandGraphic variant="logo" /></Link><nav aria-label="Điều hướng chân trang"><a href="/#main" aria-label="Trang chủ"><UiIcon name="home" /></a><a href={`${homePrefix}#awards`}>Giải thưởng</a><Link href="/the-le">Thể lệ</Link><a href={`${homePrefix}#news`}>Tin tức</a></nav></div>
+    <div className="home-footer-navigation"><Link href={homeHref} aria-label="Travel Awards — Trang chủ"><BrandGraphic variant="logo" /></Link><nav aria-label="Điều hướng chân trang"><a href={homeHref} aria-label="Trang chủ"><UiIcon name="home" /></a><a href={`${homePrefix}#awards`}>Giải thưởng</a><Link href="/the-le">Thể lệ</Link><a href={`${homePrefix}#news`}>Tin tức</a></nav></div>
     <div className="home-footer-utilities"><a className="home-footer-utility" href="https://vnexpress.net/">← Trở lại VnExpress</a><div><button type="button" className="home-footer-utility home-footer-utility--facebook" disabled title="Fanpage sẽ được cập nhật"><span className="home-footer-icon home-footer-icon--facebook" aria-hidden="true" />Fanpage</button><a className="home-footer-utility home-footer-utility--feedback" href="mailto:sukien@vnexpress.net"><UiIcon name="comment-alt" size={16} />Góp ý cho sự kiện</a><a className="home-footer-utility" href="https://vnexpress.net/dieu-khoan-su-dung">Điều khoản sử dụng</a><a href="#main">Về đầu trang ↑</a></div></div>
     <div className="home-footer-information">
       <section className="home-footer-info-group" aria-labelledby="phase-2-footer-publication">
@@ -51,6 +52,6 @@ export function SiteFooter({ homePrefix = '' }: { homePrefix?: '' | '/' }) {
         </section>
       )}
     </div>
-    <div className="home-footer-bottom"><span>© 1997–2026. Toàn bộ bản quyền thuộc VnExpress.</span></div>
+    <div className="home-footer-bottom"><span>© 1997–2026. Toàn bộ bản quyền thuộc VnExpress.</span>{assetCredit}</div>
   </Container></footer>;
 }
