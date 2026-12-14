@@ -106,6 +106,30 @@
 
 .vietnam-now-player iframe:fullscreen { position: static; block-size: 100%; }
 
+@media (min-width: 768px) {
+  .vietnam-now-heading,
+  .vietnam-now-series {
+    inline-size: 100%;
+    max-inline-size: clamp(540px, 94svh, 880px);
+    margin-inline: auto;
+  }
+
+  .vietnam-now-player { aspect-ratio: 5 / 3; }
+  .vietnam-now-player iframe { block-size: 100%; }
+}
+
+@media (min-width: 768px) and (max-height: 820px) {
+  .home-phase-2 .vietnam-now { padding-block: 24px; }
+  .vietnam-now-heading,
+  .vietnam-now-series { max-inline-size: min(100%, clamp(500px, 84svh, 688px)); }
+  .vietnam-now-heading { margin-block-end: 12px; }
+  .home.home-phase-2 .vietnam-now-heading > h2.type-display-l { font-size: clamp(32px, 5svh, 40px); }
+  .vietnam-now-intro { margin-block-start: 4px; }
+  .vietnam-now-caption { gap: 12px; padding: 12px; }
+  .vietnam-now-caption h3 { font-size: 18px; }
+  .vietnam-now-description { padding-inline-start: 12px; font-size: 14px; }
+}
+
 /* Drive's embedded player uses a minimum height of 300px for its controls. */
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {
   .vietnam-now-player:has(> iframe) { inline-size: 100%; min-block-size: 300px; }
