@@ -1,4 +1,5 @@
 import type { UiIconName } from './ui-icon';
+import { awardCategoryFromId } from '@/data/awards';
 
 export type CategoryGroupId = 'pillar' | 'pioneering';
 export type SurveyCategory = Readonly<{
@@ -139,7 +140,7 @@ export const categoryGroups: readonly CategoryGroup[] = [
       {
         "id": "tourism-ambassador",
         "letter": "N",
-        "title": "Gương mặt truyền thông du lịch của năm",
+        "title": awardCategoryFromId('tien-phong-8'),
         "description": "Vinh danh cá nhân có đóng góp lan tỏa hình ảnh du lịch Việt Nam qua truyền thông và mạng xã hội.",
         "icon": "star",
         "summary": "Gương mặt lan tỏa hình ảnh du lịch Việt Nam."
