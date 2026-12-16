@@ -242,10 +242,6 @@
  const cache=new Map(); let active=Number(document.querySelector('#nomination-jump-part')?.value||0);
  let form=document.querySelector('.nomination-registration-form'); cache.set(active,form);
  function validatePart(panel){
-  panel.querySelectorAll('[data-required-options]').forEach(group=>{
-   const first=group.querySelector('input[type=checkbox]');
-   first?.setCustomValidity(group.querySelector('input:checked')?'':'Vui lòng chọn ít nhất một mục.');
-  });
   panel.querySelectorAll('textarea[data-max-entries]').forEach(field=>{
    const limit=Number(field.dataset.maxEntries);
    const count=field.value.split('\n').filter(line=>line.trim()).length;

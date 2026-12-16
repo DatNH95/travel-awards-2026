@@ -45,7 +45,7 @@ for (const [selection, config] of Object.entries(categoryCriteria)) {
   for (const key of ['folder-introduction', 'folder-legal', 'folder-images', 'folder-evidence', 'folder-access', 'folder-menu']) draft.checks[key] = true;
   for (const [prefix, fields] of [[nomineeFieldPrefix(selection), nominationFieldsFor(selection)], [`professional-${selection}`, config.fields], [`narrative-${selection}`, config.narratives]]) {
     fields.forEach((field, index) => {
-      if (field.label.endsWith('*')) draft.values[`${prefix}-${index}`] = field.options?.[0] ?? 'Thông tin kiểm thử';
+      if (field.label.endsWith('*')) draft.values[`${prefix}-${index}`] = 'Thông tin kiểm thử';
     });
   }
   [...config.conditions, ...complianceStatements].forEach((_, i) => { draft.checks[`compliance-${selection}-${i}`] = true; });

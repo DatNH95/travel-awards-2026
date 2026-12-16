@@ -38,21 +38,6 @@ export function RegistrationInput({ field, fieldKey, id, draft, onChange }: { fi
   };
   useEffect(() => { input.current?.setCustomValidity(error); }, [error]);
   const props = { id, name: fieldKey, value, required, 'aria-label': field.accessibleLabel, 'aria-invalid': !!shownError, 'aria-describedby': [field.help ? `${id}-help` : '', field.maxWords ? `${id}-count` : '', shownError && !field.maxWords ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined, onBlur: () => setTouched(true), onInvalid: () => setTouched(true), onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => update(event.target.value) };
-  if (field.options) {
-    const selected = value.split(', ');
-    return <fieldset className="nomination-channel-picker nomination-field--wide" data-required-options={required || undefined} aria-describedby={field.help ? `${id}-help` : undefined}>
-      <legend>{required ? <RequiredLabel>{label}</RequiredLabel> : label}</legend>
-      {field.help && <p id={`${id}-help`} className="nomination-muted">{field.help}</p>}
-      <div className="nomination-checks">
-        {field.options.map(option => <label key={option}><input type="checkbox" name={fieldKey} checked={selected.includes(option)} onChange={event => {
-          const next = new Set(selected);
-          if (event.target.checked) next.add(option);
-          else next.delete(option);
-          update(field.options!.filter(item => next.has(item)).join(', '));
-        }} /><span>{option}</span></label>)}
-      </div>
-    </fieldset>;
-  }
   return <div className={`nomination-field${field.type === 'textarea' || fieldKey.endsWith('nominee-0') || fieldKey === 'registration-0' || fieldKey === 'representative-0' ? ' nomination-field--wide' : ''}`}>
     <label htmlFor={id}>{required ? <RequiredLabel>{label}</RequiredLabel> : label}</label>
     {field.help && <p id={`${id}-help`} className="type-body-small nomination-muted">{mobileFieldHelp[fieldKey] ? <><span className="nomination-copy-desktop">{field.help}</span><span className="nomination-copy-mobile">{mobileFieldHelp[fieldKey]}</span></> : field.help}</p>}
