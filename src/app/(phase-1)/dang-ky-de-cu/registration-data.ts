@@ -1,7 +1,8 @@
 import { pioneeringCategories } from '@/data/awards';
 
-export type RegistrationField = { label: string; accessibleLabel?: string; type?: 'textarea' | 'email' | 'tel' | 'url' | 'number'; help?: string; minWords?: number; maxWords?: number };
+export type RegistrationField = { label: string; accessibleLabel?: string; type?: 'textarea' | 'email' | 'tel' | 'url' | 'number'; help?: string; minWords?: number; maxWords?: number; maxEntries?: number; options?: readonly string[] };
 export const tourismPersonalityCategory = pioneeringCategories[0];
+export const tourismAmbassadorCategory = pioneeringCategories[7];
 export { categoryCriteria as professionalFields } from './category-criteria';
 export const assessmentPeriodLabel = 'Thời gian hoạt động được xét giải: 01/10/2025–30/09/2026.';
 export const registrationFields: RegistrationField[] = [
@@ -21,7 +22,17 @@ const personalityNominationFields: RegistrationField[] = [
   { label: 'Họ và tên người được đề cử*' },
   { label: 'Tiểu sử ngắn*', type: 'textarea', maxWords: 500 },
 ];
+const ambassadorNominationFields: RegistrationField[] = [
+  { label: 'Họ và tên hoặc nghệ danh*' },
+  { label: 'Giới thiệu ngắn về ứng viên*', type: 'textarea', maxWords: 250, help: 'Nêu công việc và hoạt động quảng bá du lịch Việt Nam của bạn.' },
+  { label: 'Lĩnh vực hoạt động*', help: 'Có thể chọn nhiều mục.', options: ['Nghệ sĩ', 'KOL', 'Nhà sáng tạo nội dung', 'Nhà báo'] },
+  { label: 'Đơn vị công tác (nếu có)' },
+];
+export function nomineeFieldPrefix(selection: string) {
+  return selection === tourismAmbassadorCategory ? 'ambassador-nominee' : 'nominee';
+}
 export function nominationFieldsFor(selection: string) {
+  if (selection === tourismAmbassadorCategory) return ambassadorNominationFields;
   return selection === tourismPersonalityCategory ? personalityNominationFields : nominationFields;
 }
 export const complianceStatements = [

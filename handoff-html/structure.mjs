@@ -38,6 +38,9 @@ export function flattenDocument(doc) {
       main.replaceWith(section);
     }
   }
+  if (body.classList.contains('nomination')) {
+    body.querySelector(':scope > section#main')?.setAttribute('role', 'main');
+  }
   doc.querySelectorAll('section.section').forEach(section => {
     section.classList.replace('section', 'section-travel-awards-2026');
   });

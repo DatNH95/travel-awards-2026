@@ -38,13 +38,28 @@ export function RegistrationInput({ field, fieldKey, id, draft, onChange }: { fi
   };
   useEffect(() => { input.current?.setCustomValidity(error); }, [error]);
   const props = { id, name: fieldKey, value, required, 'aria-label': field.accessibleLabel, 'aria-invalid': !!shownError, 'aria-describedby': [field.help ? `${id}-help` : '', field.maxWords ? `${id}-count` : '', shownError && !field.maxWords ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined, onBlur: () => setTouched(true), onInvalid: () => setTouched(true), onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => update(event.target.value) };
-  return <div className={`nomination-field${field.type === 'textarea' || fieldKey === 'nominee-0' || fieldKey === 'registration-0' || fieldKey === 'representative-0' ? ' nomination-field--wide' : ''}`}>
+  if (field.options) {
+    const selected = value.split(', ');
+    return <fieldset className="nomination-channel-picker nomination-field--wide" data-required-options={required || undefined} aria-describedby={field.help ? `${id}-help` : undefined}>
+      <legend>{required ? <RequiredLabel>{label}</RequiredLabel> : label}</legend>
+      {field.help && <p id={`${id}-help`} className="nomination-muted">{field.help}</p>}
+      <div className="nomination-checks">
+        {field.options.map(option => <label key={option}><input type="checkbox" name={fieldKey} checked={selected.includes(option)} onChange={event => {
+          const next = new Set(selected);
+          if (event.target.checked) next.add(option);
+          else next.delete(option);
+          update(field.options!.filter(item => next.has(item)).join(', '));
+        }} /><span>{option}</span></label>)}
+      </div>
+    </fieldset>;
+  }
+  return <div className={`nomination-field${field.type === 'textarea' || fieldKey.endsWith('nominee-0') || fieldKey === 'registration-0' || fieldKey === 'representative-0' ? ' nomination-field--wide' : ''}`}>
     <label htmlFor={id}>{required ? <RequiredLabel>{label}</RequiredLabel> : label}</label>
     {field.help && <p id={`${id}-help`} className="type-body-small nomination-muted">{mobileFieldHelp[fieldKey] ? <><span className="nomination-copy-desktop">{field.help}</span><span className="nomination-copy-mobile">{mobileFieldHelp[fieldKey]}</span></> : field.help}</p>}
     {field.type === 'tel' || field.type === 'email' ? <ContactInput id={id} name={fieldKey} type={field.type} value={value} country={(draft.values['representative-country'] ?? 'VN') as CountryCode} onChange={update} onCountryChange={country => onChange({ ...draft, values: { ...draft.values, 'representative-country': country } })} />
     : field.type === 'url' ? <UrlControl id={id} name={fieldKey} value={value} required={required} allowBareDomain={field.label === 'Website'} placeholder={field.label === 'Website' ? 'vnexpress.net' : 'https://'} onChange={update} />
     : fieldKey === 'registration-1' ? <select {...props}><option value="">Chọn</option>{['Cơ quan quản lý / địa phương', 'Doanh nghiệp', 'Khách sạn', 'Resort', 'Tổ chức / hợp tác xã', 'Hộ kinh doanh', 'Cá nhân', 'Khác'].map(item => <option key={item}>{item}</option>)}</select>
-    : field.type === 'textarea' ? <div className="nomination-counted-field"><textarea {...props} inputMode="text" enterKeyHint="enter" ref={node => { input.current = node; }} rows={field.minWords ? 8 : 5} />{field.maxWords && <div id={`${id}-count`} className="nomination-word-feedback" data-state={wordState}><progress value={Math.min(count, field.maxWords)} max={field.maxWords} aria-label="Tiến độ số từ" /><div><span>{wordMessage}</span><strong>{count}/{field.maxWords}</strong></div></div>}</div>
+    : field.type === 'textarea' ? <div className="nomination-counted-field"><textarea {...props} data-max-entries={field.maxEntries} inputMode="text" enterKeyHint="enter" ref={node => { input.current = node; }} rows={field.minWords ? 8 : 5} />{field.maxWords && <div id={`${id}-count`} className="nomination-word-feedback" data-state={wordState}><progress value={Math.min(count, field.maxWords)} max={field.maxWords} aria-label="Tiến độ số từ" /><div><span>{wordMessage}</span><strong>{count}/{field.maxWords}</strong></div></div>}</div>
     : <input {...props} ref={node => { input.current = node; }} type={field.type ?? 'text'} autoComplete={fieldKey === 'registration-0' ? 'organization' : fieldKey === 'registration-2' ? 'street-address' : fieldKey === 'representative-0' ? 'name' : undefined} />}
     <div role="status" aria-live="polite" aria-atomic="true">
 

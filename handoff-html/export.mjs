@@ -8,6 +8,11 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.HANDOFF_PLAYWRIGHT_PATH || 'C:/Users/haidat/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
 const root = process.cwd();
 const out = path.join(root, 'handoff-html');
+const args = process.argv.slice(2);
+const pagesOnly = args.includes('--pages-only');
+const selectedFiles = args.filter(arg => !arg.startsWith('--'));
+if (pagesOnly && selectedFiles.length === 0) throw new Error('--pages-only requires a list of HTML files.');
+if (!pagesOnly) {
 await fs.mkdir(path.join(out, 'css'), {recursive:true});
 await fs.mkdir(path.join(out, 'js'), {recursive:true});
 const reset = `/* Minimal native reset, replacing Tailwind preflight. */
@@ -56,6 +61,7 @@ for(const file of (await fs.readdir(path.join(out,'css'))).filter(file=>file.end
 }
 await packageHandoffStyles(out);
 if(process.argv.includes('--styles-only')) { await updateHandoffStyleLinks(out); console.log('Phase 1 styles refreshed.'); process.exit(0); }
+}
 const categories = [...Array.from({length:6},(_,i)=>`tru-cot-${i+1}`),...Array.from({length:9},(_,i)=>`tien-phong-${i+1}`)];
 const newsSource = await fs.readFile(path.join(root,'src/data/news.ts'),'utf8');
 const slugs = [...newsSource.matchAll(/(?:slug:|'slug':|"slug":)\s*['"]([^'"]+)['"]/g)].map(m=>m[1]).filter(s=>!s.includes('`'));
@@ -70,7 +76,7 @@ const browser = await chromium.launch({channel:'msedge',headless:true});
 const page = await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
 await page.addInitScript(`window.flattenHandoffDocument = ${flattenDocument.toString()}`);
 let count = 0;
-for(const [route,file,kind,editStage,partIndex] of routes.filter(([,file]) => process.argv.length < 3 || process.argv.slice(2).includes(file))) {
+for(const [route,file,kind,editStage,partIndex] of routes.filter(([,file]) => !selectedFiles.length || selectedFiles.includes(file))) {
   await page.goto((process.env.HANDOFF_SOURCE_URL || 'http://127.0.0.1:3001')+route,{waitUntil:'networkidle'});
   if(kind==='nomination') await page.waitForSelector('.nomination-layout');
   if(editStage) {
@@ -133,13 +139,15 @@ for(const [route,file,kind,editStage,partIndex] of routes.filter(([,file]) => pr
   if(++count%15===0) console.log(`Exported ${count}/${routes.length}`);
 }
 await browser.close();
+if (!pagesOnly) {
 const {exportTravelGlow}=await import('./travel-glow.mjs');
 await exportTravelGlow();
 const {syncNominationDeadline}=await import('./nomination-deadline.mjs');
 await syncNominationDeadline();
 await fs.writeFile(path.join(out,'manifest.json'),JSON.stringify({pages:routes.map(([source,file,,editStage])=>({source,file,...(editStage?{editStage}:{})})),categories},null,2));
+}
 console.log(`Done: ${count} HTML pages`);
-if(process.argv.length<3 || process.argv.slice(2).some(file=>/^(dang-ky|xac-nhan|thanh-cong|chinh-sua|cap-nhat)/.test(file))) {
+if(!selectedFiles.length || selectedFiles.some(file=>/^(dang-ky|xac-nhan|thanh-cong|chinh-sua|cap-nhat)/.test(file))) {
   const {finishRegistrationHandoff}=await import('./registration-handoff.mjs');
-  await finishRegistrationHandoff();
+  await finishRegistrationHandoff(pagesOnly ? selectedFiles : undefined);
 }

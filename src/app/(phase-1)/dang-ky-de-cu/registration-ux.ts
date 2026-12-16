@@ -1,12 +1,14 @@
 import { contactError } from './contact-validation';
 import { dossierError } from './dossier-validation';
-import { complianceStatements, nominationFieldsFor, professionalFields, registrationFields, representativeFields, tourismPersonalityCategory, type RegistrationField } from './registration-data';
+import { complianceStatements, nomineeFieldPrefix, nominationFieldsFor, professionalFields, registrationFields, representativeFields, tourismAmbassadorCategory, tourismPersonalityCategory, type RegistrationField } from './registration-data';
 import type { RegistrationDraft } from './registration-fields';
 import type { CountryCode } from 'libphonenumber-js';
 
 export const registrationParts = ['Đơn vị & liên hệ', 'Giới thiệu đề cử', 'Số liệu hoạt động', 'Dấu ấn theo tiêu chí', 'Hồ sơ & minh chứng', 'Điều kiện tham gia'];
 export function registrationPartLabel(part: number, selection: string) {
-  return part === 2 && selection === tourismPersonalityCategory ? 'Trường dữ liệu tự khai' : registrationParts[part];
+  if (part === 2 && selection === tourismPersonalityCategory) return 'Trường dữ liệu tự khai';
+  if (part === 2 && selection === tourismAmbassadorCategory) return 'Kênh & nội dung du lịch';
+  return registrationParts[part];
 }
 export const partDescriptions = [
   'Cho biết ai đứng tên hồ sơ và ai là người Ban tổ chức có thể liên hệ.',
@@ -37,6 +39,7 @@ export function normalizeWebsite(value: string): string {
 export function wordError(value: string, field: RegistrationField): string {
   const count = countWords(value);
   if (!count && field.label.endsWith('*')) return 'Vui lòng điền thông tin này.';
+  if (field.maxEntries && value.split('\n').filter(line => line.trim()).length > field.maxEntries) return `Tối đa ${field.maxEntries} nội dung, mỗi dòng một nội dung.`;
   if (field.minWords && count < field.minWords) return `Cần ít nhất ${field.minWords} từ; hiện có ${count} từ.`;
   if (field.maxWords && count > field.maxWords) return `Tối đa ${field.maxWords} từ; vui lòng rút gọn ${count - field.maxWords} từ.`;
   return '';
@@ -58,7 +61,7 @@ export function partIssues(part: number, selection: string, draft: RegistrationD
     fields(registrationFields, 'registration'); fields(representativeFields, 'representative');
     if (selection === 'Điểm đến du lịch của năm') fields([{ label: 'Cơ quan/đơn vị đại diện đề cử*' }], 'destination');
   }
-  if (part === 1) fields(nominationFieldsFor(selection), 'nominee');
+  if (part === 1) fields(nominationFieldsFor(selection), nomineeFieldPrefix(selection));
   if (part === 2 && professional) {
     fields(professional.fields, `professional-${selection}`);
     professional.fields.forEach((field, index) => {

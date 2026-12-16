@@ -241,6 +241,17 @@
  if(!templates.length)return;
  const cache=new Map(); let active=Number(document.querySelector('#nomination-jump-part')?.value||0);
  let form=document.querySelector('.nomination-registration-form'); cache.set(active,form);
+ function validatePart(panel){
+  panel.querySelectorAll('[data-required-options]').forEach(group=>{
+   const first=group.querySelector('input[type=checkbox]');
+   first?.setCustomValidity(group.querySelector('input:checked')?'':'Vui lòng chọn ít nhất một mục.');
+  });
+  panel.querySelectorAll('textarea[data-max-entries]').forEach(field=>{
+   const limit=Number(field.dataset.maxEntries);
+   const count=field.value.split('\n').filter(line=>line.trim()).length;
+   field.setCustomValidity(count>limit?`Tối đa ${limit} nội dung, mỗi dòng một nội dung.`:'');
+  });
+ }
  function show(index){
   if(index<0){location.href='dang-ky-de-cu.html';return;}
   if(!cache.has(index))cache.set(index,templates[index].content.firstElementChild.cloneNode(true));
@@ -261,9 +272,19 @@
   event.preventDefault();event.stopImmediatePropagation();
   const folderLink=form.querySelector('[name=full-dossier-link]');if(folderLink)folderLink.setCustomValidity(folderLink.value&&!/^https?:\/\//i.test(folderLink.value)?'Vui lòng nhập link HTTP hoặc HTTPS.':'');
   form.querySelectorAll('input[type=checkbox][name^=folder-]:not([name=folder-all])').forEach(input=>input.required=true);
+  validatePart(form);
   if(!form.reportValidity())return;
   if(active<5)show(active+1);
-  else {for(let i=0;i<6;i++){if(!cache.has(i)){show(i);return;}if(!cache.get(i).checkValidity()){show(i);form.reportValidity();return;}}const category=location.pathname.match(/\/dang-ky-(tien-phong-[18])(?:-phan-\d+)?\.html$/)?.[1];location.href=category?'xac-nhan-'+category+'.html':'xac-nhan.html';}
+  else {
+   for(let i=0;i<6;i++){
+    const panel=cache.get(i);
+    if(!panel){show(i);return;}
+    validatePart(panel);
+    if(!panel.checkValidity()){show(i);form.reportValidity();return;}
+   }
+   const category=location.pathname.match(/\/dang-ky-(tien-phong-[18])(?:-phan-\d+)?\.html$/)?.[1];
+   location.href=category?'xac-nhan-'+category+'.html':'xac-nhan.html';
+  }
  },true);
 })();
 
