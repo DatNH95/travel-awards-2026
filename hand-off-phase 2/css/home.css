@@ -560,6 +560,7 @@
 }
 
 .home-partner-stack { display: grid; justify-items: center; gap: 36px; margin-top: 40px; text-align: center; }
+.home-partner-silver { margin-block-start: 16px; }
 .home-partner-outbox { width: 240px; height: auto; max-width: 100%; }
 .home-partner-vacure { width: 240px; height: 140px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .home-partner-vacure img { width: 240px; height: 240px; max-width: none; object-fit: contain; transform: scale(2); }
