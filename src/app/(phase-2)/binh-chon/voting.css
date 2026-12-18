@@ -328,7 +328,7 @@
 .home-phase-2 .home-travel-glow-voting { padding-block:clamp(40px,5vw,64px); background:var(--color-surface-brand-soft); }
 .travel-glow-voting-heading { display:flex; justify-content:space-between; align-items:start; gap:24px; margin-bottom:32px; }
 .travel-glow-voting-heading > div { min-width:0; }
-.travel-glow-voting-heading h2 { font-size:36px; line-height:1.4; }
+.travel-glow-voting-heading :is(h1,h2) { font-size:36px; line-height:1.4; }
 .travel-glow-voting-heading p { max-width:64ch; margin-top:8px; font-size:16px; line-height:1.6; color:var(--color-text-secondary); }
 .travel-glow-voting-heading > a { flex-shrink:0; margin-top:12px; }
 .travel-glow-entry .voting-card-copy h3 { font-size:var(--text-body-large); line-height:1.4; font-weight:400; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
@@ -480,7 +480,7 @@
 .travel-glow-captcha-check input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--color-action-primary); }
 .travel-glow-captcha-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1.25rem; }
 .travel-glow-more { display: flex; justify-content: center; margin-block-start: 1.5rem; }
-.travel-glow-more [aria-expanded="true"] .ui-icon { transform: rotate(180deg); }
+.travel-glow-more:has(> button[data-batch-size][aria-expanded="true"]) { display: none; }
 
 /* Keep the line breaks submitted in public profile descriptions. */
 .voting-dossier-paragraphs p { white-space:pre-line; }

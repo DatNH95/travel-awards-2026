@@ -34,12 +34,12 @@ export default async function TravelGlowDetail({ params }: Props) {
   const isGalaFixture = !travelGlowEntries.some(item => item.slug === slug);
 
   return <div className="home voting-site surface surface--primary">
-    <SiteHeader phase="voting" />
+    <SiteHeader phase="voting" homePrefix="/" />
     <main id="main" className="travel-glow-detail voting-detail">
       <Container>
         <nav className="voting-breadcrumb type-body-small" aria-label="Breadcrumb">
           <Link href={isGalaFixture ? '/phase-3' : '/phase-2'}>Trang chủ</Link><span aria-hidden="true">/</span>
-          <Link href={isGalaFixture ? '/phase-3#travel-glow-winners' : '/phase-2#participate'}>30Plus Travel Glow</Link>
+          <Link href={isGalaFixture ? '/phase-3#travel-glow-winners' : '/30plus-travel'}>30Plus Travel Glow</Link>
         </nav>
         <div className="voting-detail-layout">
           <article className="voting-detail-main">
