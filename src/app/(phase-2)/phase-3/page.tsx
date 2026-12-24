@@ -16,7 +16,7 @@ import { winnerPreviews } from './winner-previews';
 
 export const metadata: Metadata = {
   title: 'Travel Awards 2026 — Gala trao giải',
-  description: 'Gala trao giải Travel Awards 2026 dự kiến diễn ra vào tháng 1/2027.',
+  description: 'Gala trao giải Travel Awards 2026 diễn ra ngày 17/1/2027.',
 };
 
 export default function Phase3HomePage() {
@@ -29,6 +29,6 @@ export default function Phase3HomePage() {
       <TravelGlowWinners />
       <Phase2HomeTail phase="gala" />
     </main>
-    <SiteFooter homeHref="/phase-3#main" assetCredit={<a href="https://www.magnific.com/">Designed by Magnific</a>} />
+    <SiteFooter homeHref="/phase-3#main" />
   </div>;
 }

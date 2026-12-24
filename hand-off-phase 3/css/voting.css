@@ -322,7 +322,7 @@
 .home-phase-2 .home-travel-glow-voting { padding-block:clamp(40px,5vw,64px); background:var(--color-surface-brand-soft); }
 .travel-glow-voting-heading { display:flex; justify-content:space-between; align-items:start; gap:24px; margin-bottom:32px; }
 .travel-glow-voting-heading > div { min-width:0; }
-.travel-glow-voting-heading h2 { font-size:36px; line-height:1.4; }
+.travel-glow-voting-heading :is(h1,h2) { font-size:36px; line-height:1.4; }
 .travel-glow-voting-heading p { max-width:64ch; margin-top:8px; font-size:16px; line-height:1.6; color:var(--color-text-secondary); }
 .travel-glow-voting-heading > a { flex-shrink:0; margin-top:12px; }
 .travel-glow-entry .voting-card-copy h3 { font-size:var(--text-body-large); line-height:1.4; font-weight:400; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
@@ -474,7 +474,7 @@
 .travel-glow-captcha-check input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--color-action-primary); }
 .travel-glow-captcha-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1.25rem; }
 .travel-glow-more { display: flex; justify-content: center; margin-block-start: 1.5rem; }
-.travel-glow-more [aria-expanded="true"] .ui-icon { transform: rotate(180deg); }
+.travel-glow-more:has(> button[data-batch-size][aria-expanded="true"]) { display: none; }
 
 /* Keep the line breaks submitted in public profile descriptions. */
 .voting-dossier-paragraphs p { white-space:pre-line; }
@@ -936,8 +936,7 @@
   position: absolute;
   z-index: -1;
   inset: 0 0 0 32%;
-  background: url('../assets/phase-3/gala-stage.webp') center 70% / cover;
-  filter: grayscale(1) invert(1);
+  background: repeating-conic-gradient(from 8deg at 66% 83%, transparent 0deg 5deg, #6fada4 6.5deg, transparent 8deg 13deg);
   mask-image: radial-gradient(ellipse at 66% 62%, #000 20%, transparent 72%);
   mix-blend-mode: multiply;
   opacity: .13;
@@ -960,6 +959,19 @@
   min-height: clamp(26rem, 37vw, 34rem);
   position: relative;
   z-index: 1;
+}
+
+.gala-hero-layout::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8% -4% 4%;
+  background:
+    radial-gradient(ellipse at 37% 75%, #a6d9ce7d, transparent 39%),
+    radial-gradient(ellipse at 66% 50%, #fff6d996, transparent 37%);
+  transform: translateX(-5%);
+  opacity: .66;
+  pointer-events: none;
+  content: '';
 }
 
 .gala-hero-copy { position: relative; z-index: 1; isolation: isolate; padding-block: 3rem; }
@@ -992,29 +1004,45 @@
   text-wrap: balance;
 }
 
-.gala-hero-date {
+.gala-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.gala-hero-date,
+.gala-hero-results {
   display: inline-flex;
   align-items: center;
-  gap: .625rem;
-  margin-top: 1.75rem;
+  gap: .5rem;
   min-height: 44px;
-  padding-inline: .875rem 1rem;
-  border: 1px solid #8eb9b5;
-  border-radius: var(--radius-pill);
-  background: #ffffff80;
   color: var(--color-text-brand);
   font-size: var(--text-body-small);
   font-weight: 600;
   text-underline-offset: .2em;
 }
 
-.gala-hero-date:hover { text-decoration: underline; }
+.gala-hero-date {
+  padding-inline: .75rem;
+  border: 1px solid #8eb9b5;
+  border-radius: var(--radius-pill);
+  background: #ffffff80;
+}
+
+.gala-hero-actions a:hover { text-decoration: underline; }
 .gala-hero-artwork { margin-inline: -.5rem -2rem; }
 .gala-hero-artwork img { display: block; width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
   .gala-hero::before { animation: gala-stage-light 9s ease-in-out infinite; }
+  .gala-hero-layout::before { animation: gala-atmosphere 8s ease-in-out -2s infinite alternate; }
   .gala-hero-artwork img { animation: gala-artwork-reveal .95s ease-out both; }
+}
+
+@keyframes gala-atmosphere {
+  to { transform: translateX(9%); opacity: 1; }
 }
 
 @keyframes gala-stage-light {
@@ -1033,12 +1061,18 @@
   .gala-hero-copy::before { inset: -8% -1rem -26% -1rem; opacity: .8; }
   .gala-hero-copy h1 { margin-block: .5rem .625rem; font-size: clamp(2.125rem, 8.5vw, 2.375rem); }
   .gala-hero-lead { font-size: 1rem; text-wrap: wrap; }
-  .gala-hero-date { margin-top: 1rem; }
+  .gala-hero-actions { margin-top: .875rem; }
   .gala-hero-artwork { width: min(100% + 1.25rem, 28rem); justify-self: center; margin: -1rem 0 0; }
 }
 
+.home.home-phase-3 {
+  --phase2-section-space: clamp(2.25rem, 4.7vw, 4rem);
+  --gala-grid-gap: clamp(.875rem, 2vw, 1.5rem);
+  --gala-subtle-rule: color-mix(in srgb, var(--color-border-default) 50%, transparent);
+}
+
 .home-phase-3 .gala-winners {
-  padding-block: clamp(2rem, 4vw, 4rem);
+  padding-block: clamp(1.75rem, 3.5vw, 3.25rem) var(--phase2-section-space);
 }
 
 .gala-winners-heading {
@@ -1049,6 +1083,8 @@
   margin-bottom: 1.5rem;
 }
 
+#gala-winners-title { font-size: 33pt; }
+
 .gala-winners-heading p {
   margin-top: .5rem;
   color: var(--color-text-secondary);
@@ -1056,7 +1092,7 @@
 
 .gala-winners-filter {
   position: relative;
-  flex: 0 1 22rem;
+  flex: 0 1 auto;
   min-width: 0;
   font-size: var(--text-body-small);
   z-index: 1;
@@ -1066,21 +1102,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 58px;
-  gap: .75rem;
-  padding: .5rem 1rem;
+  min-height: 44px;
+  gap: .5rem;
+  padding: .25rem .75rem;
+  font-size: var(--text-caption);
   border: var(--border-width) solid var(--color-border-default);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-brand-soft);
+  border-radius: var(--radius-pill);
+  background: transparent;
   cursor: pointer;
   list-style: none;
 }
 
 .gala-winners-filter summary::-webkit-details-marker { display: none; }
+.gala-winners-filter summary strong { font-weight: 500; }
 .gala-winners-filter summary:hover, .gala-winners-filter[open] summary { border-color: var(--color-border-strong); }
 .gala-winners-filter[open] summary > .ui-icon { transform: rotate(180deg); }
-.gala-winners-filter summary strong { display: block; }
-.gala-filter-label { display: block; color: var(--color-text-secondary); font-size: var(--text-caption); }
 
 .gala-filter-options {
   position: absolute;
@@ -1118,11 +1154,69 @@
 .gala-filter-group > p { margin: 0; padding: .75rem .75rem .25rem; color: var(--color-text-brand); font-weight: 600; }
 
 .gala-winners-grid { list-style: none; padding: 0; }
-.gala-winners-grid .voting-card { height: 100%; }
-.gala-winner-category { display: flex; align-items: flex-start; gap: .375rem; color: var(--color-text-brand); font-size: var(--text-body-small); }
+.gala-winners-grid .voting-card { position: relative; height: 100%; }
+.gala-winner-badge {
+  position: absolute;
+  inset: .625rem .625rem auto auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d9bd80;
+  border-radius: 50%;
+  background: #fff9ec;
+  box-shadow: 0 2px 8px rgb(38 60 83 / 18%);
+  pointer-events: none;
+}
+.gala-winner-category { color: var(--color-text-brand); font-size: var(--text-body-small); }
 .gala-winner-trophy { flex: none; width: 22px; height: 22px; }
 .gala-winners-grid .voting-card-link:focus-visible { outline-offset: -2px; }
 .home-phase-3 :is(.gala-winners-grid, #travel-glow-winners) .voting-card-link { text-decoration: none; }
+
+.home-phase-3 :is(.gala-winners-grid, #travel-glow-winner-list) { gap: var(--gala-grid-gap); }
+.home-phase-3 :is(.gala-winners-grid, #travel-glow-winner-list) .voting-card {
+  border-color: var(--gala-subtle-rule);
+  background: var(--color-surface-primary);
+}
+
+.home-phase-3 :is(.gala-winners-grid, #travel-glow-winner-list) .voting-card-body {
+  display: grid;
+  align-content: start;
+  gap: .375rem;
+  padding: clamp(.75rem, 1.5vw, 1.125rem);
+}
+
+.home-phase-3 .gala-winners-grid h3 { margin: 0; }
+
+.home-phase-3 #travel-glow-winners {
+  background: radial-gradient(ellipse at 90% 8%, #e8f5ef, transparent 55%), #f4f9f8;
+}
+
+.home-phase-3 #travel-glow-winners::before { opacity: .035; animation: none; }
+.home-phase-3 #travel-glow-winners::after { opacity: .025; }
+.home-phase-3 .travel-glow-voting-heading { margin-block-end: var(--gala-grid-gap); }
+.home-phase-3 .travel-glow-more .button { border-radius: var(--radius-pill); }
+.home-phase-3 #travel-glow-winners .travel-glow-prizes {
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--gala-subtle-rule);
+}
+
+.home-phase-3 :is(.home-tin-tuc, .home-tin-tuc) .home-section-title {
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+}
+
+.home-phase-3 :is(.home-agenda, .home-agenda) { --phase2-section-space: clamp(40px, 5vw, 72px); }
+
+.home-phase-3 :is(.home-tin-tuc, .home-tin-tuc) {
+  border-block-start: 1px solid var(--gala-subtle-rule);
+}
+.home-phase-3 .home-news-layout { gap: var(--gala-grid-gap); }
+.home-phase-3 .home-news-image { overflow: hidden; border-radius: .5rem; }
+.home-phase-3 .home-news-ad img { border-radius: .5rem; }
+
+.home-phase-3 .home-awards-count { padding-inline-end: 0; }
+.home-phase-3 .home-awards-count > span { min-width: 0; font-size: clamp(4.5rem, 9vw, 7rem); }
+.home-phase-3 .home-awards-count .eyebrow { margin-block-start: .375rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .gala-winners-grid .voting-card:is(:hover, :focus-within) .gala-winner-trophy {
@@ -1136,9 +1230,36 @@
 
 @media (max-width: 47.99rem) {
   .gala-winners-heading { flex-direction: column; align-items: stretch; }
-  .gala-winners-filter { flex-basis: auto; }
-  .gala-filter-options { width: 100%; }
+  .gala-winners-filter { align-self: flex-start; max-width: 100%; }
+  .gala-filter-options { inset-inline: 0 auto; }
   .gala-filter-groups { grid-template-columns: 1fr; gap: .5rem; }
+  .home.home-phase-3 :is(.home-tin-tuc, .home-tin-tuc) .home-news-grid { gap: 1rem; }
+  .home.home-phase-3 :is(.home-tin-tuc, .home-tin-tuc) .home-news-item:not(.home-news-item--featured) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    align-items: start;
+    gap: .75rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--gala-subtle-rule);
+  }
+  .home.home-phase-3 :is(.home-tin-tuc, .home-tin-tuc) .home-news-item:not(.home-news-item--featured) h3.type-news-title {
+    margin-block-start: 0;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .home-phase-3 .home-award-panel { gap: 1.25rem; }
+  .home-phase-3 .home-award-list li { min-height: 48px; padding-block: .625rem; }
+  .home-phase-3 .home-award-category-link { font-size: 1rem; }
+  .home-phase-3 .home-award-category-link > span { opacity: 1; }
+}
+
+@media (min-width: 23.4375rem) and (max-width: 47.99rem) {
+  .home-phase-3 :is(.gala-winners-grid, #travel-glow-winner-list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-phase-3 :is(.gala-winners-grid, #travel-glow-winner-list) .voting-card h3 { font-size: 1rem; }
+  .home-phase-3 :is(.gala-winners-grid, #travel-glow-winner-list) .voting-card-link { display: block; }
+  .home-phase-3 .gala-winner-category { font-size: var(--text-caption); }
+  .home-phase-3 .gala-winner-badge { width: 30px; height: 30px; inset: .375rem .375rem auto auto; }
+  .home-phase-3 .gala-winner-trophy { width: 19px; height: 19px; }
 }
 
 .wrap-homepage.width_common { width: 100%; }

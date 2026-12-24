@@ -10,8 +10,7 @@
   position: absolute;
   z-index: -1;
   inset: 0 0 0 32%;
-  background: url('/assets/phase-3/gala-stage.webp') center 70% / cover;
-  filter: grayscale(1) invert(1);
+  background: repeating-conic-gradient(from 8deg at 66% 83%, transparent 0deg 5deg, #6fada4 6.5deg, transparent 8deg 13deg);
   mask-image: radial-gradient(ellipse at 66% 62%, #000 20%, transparent 72%);
   mix-blend-mode: multiply;
   opacity: .13;
@@ -34,6 +33,19 @@
   min-height: clamp(26rem, 37vw, 34rem);
   position: relative;
   z-index: 1;
+}
+
+.gala-hero-layout::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8% -4% 4%;
+  background:
+    radial-gradient(ellipse at 37% 75%, #a6d9ce7d, transparent 39%),
+    radial-gradient(ellipse at 66% 50%, #fff6d996, transparent 37%);
+  transform: translateX(-5%);
+  opacity: .66;
+  pointer-events: none;
+  content: '';
 }
 
 .gala-hero-copy { position: relative; z-index: 1; isolation: isolate; padding-block: 3rem; }
@@ -66,29 +78,45 @@
   text-wrap: balance;
 }
 
-.gala-hero-date {
+.gala-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.gala-hero-date,
+.gala-hero-results {
   display: inline-flex;
   align-items: center;
-  gap: .625rem;
-  margin-top: 1.75rem;
+  gap: .5rem;
   min-height: 44px;
-  padding-inline: .875rem 1rem;
-  border: 1px solid #8eb9b5;
-  border-radius: var(--radius-pill);
-  background: #ffffff80;
   color: var(--color-text-brand);
   font-size: var(--text-body-small);
   font-weight: 600;
   text-underline-offset: .2em;
 }
 
-.gala-hero-date:hover { text-decoration: underline; }
+.gala-hero-date {
+  padding-inline: .75rem;
+  border: 1px solid #8eb9b5;
+  border-radius: var(--radius-pill);
+  background: #ffffff80;
+}
+
+.gala-hero-actions a:hover { text-decoration: underline; }
 .gala-hero-artwork { margin-inline: -.5rem -2rem; }
 .gala-hero-artwork img { display: block; width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
   .gala-hero::before { animation: gala-stage-light 9s ease-in-out infinite; }
+  .gala-hero-layout::before { animation: gala-atmosphere 8s ease-in-out -2s infinite alternate; }
   .gala-hero-artwork img { animation: gala-artwork-reveal .95s ease-out both; }
+}
+
+@keyframes gala-atmosphere {
+  to { transform: translateX(9%); opacity: 1; }
 }
 
 @keyframes gala-stage-light {
@@ -107,6 +135,6 @@
   .gala-hero-copy::before { inset: -8% -1rem -26% -1rem; opacity: .8; }
   .gala-hero-copy h1 { margin-block: .5rem .625rem; font-size: clamp(2.125rem, 8.5vw, 2.375rem); }
   .gala-hero-lead { font-size: 1rem; text-wrap: wrap; }
-  .gala-hero-date { margin-top: 1rem; }
+  .gala-hero-actions { margin-top: .875rem; }
   .gala-hero-artwork { width: min(100% + 1.25rem, 28rem); justify-self: center; margin: -1rem 0 0; }
 }

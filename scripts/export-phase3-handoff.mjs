@@ -17,7 +17,7 @@ const creditByImage = new Map();
 const assets = new Set();
 
 function asset(name) {
-  assets.add(decodeURIComponent(name));
+  assets.add(decodeURIComponent(name.split(/[?#]/, 1)[0]));
   return name;
 }
 
@@ -29,6 +29,7 @@ function portable(html) {
     let file = localPages.get(pathname);
     if (!file && pathname === '/phase-2') file = '../hand-off-phase 2/index.html';
     if (!file && pathname === '/binh-chon') file = '../hand-off-phase 2/binh-chon.html';
+    if (!file && pathname === '/30plus-travel') file = '../hand-off-phase 2/30plus-travel.html';
     if (!file && pathname.startsWith('/binh-chon/')) file = `../hand-off-phase 2/ho-so-${slug}.html`;
     if (!file && pathname.startsWith('/30plus-travel/')) file = `../hand-off-phase 2/30plus-${slug}.html`;
     if (!file && pathname === '/') file = '../handoff-html/index.html';

@@ -28,11 +28,18 @@ export const winnerPreviewDetails = categoriesWithoutProfiles.flatMap((categoryI
   return [{ ...sample, gallery: [...gallery.slice(imageIndex), ...gallery.slice(0, imageIndex)] }];
 });
 
-export const winnerPreviews: WinnerPreviewCard[] = previewCategories.flatMap((categoryId) => {
-  const profile = votingProfiles.find((entry) => entry.categoryId === categoryId);
-  if (profile) {
-    return [{ categoryId, name: profile.name, image: profile.image.src, href: `/binh-chon/${profile.slug}` }];
-  }
-  const demo = winnerPreviewDetails.find((entry) => entry.categoryId === categoryId);
-  return demo ? [{ categoryId, name: demo.name, image: demo.gallery[0].src, href: `/phase-3/ho-so/${demo.slug}` }] : [];
-});
+function buildWinnerPreviews(): WinnerPreviewCard[] {
+  const usedCovers = new Set<string>();
+  return previewCategories.flatMap((categoryId) => {
+    const profile = votingProfiles.find((entry) => entry.categoryId === categoryId);
+    const entry = profile ?? winnerPreviewDetails.find((demo) => demo.categoryId === categoryId);
+    if (!entry) return [];
+
+    const cover = entry.gallery.find((photo) => !usedCovers.has(photo.src)) ?? entry.gallery[0];
+    usedCovers.add(cover.src);
+    const href = profile ? `/binh-chon/${entry.slug}` : `/phase-3/ho-so/${entry.slug}`;
+    return [{ categoryId, name: entry.name, image: cover.src, href }];
+  });
+}
+
+export const winnerPreviews = buildWinnerPreviews();

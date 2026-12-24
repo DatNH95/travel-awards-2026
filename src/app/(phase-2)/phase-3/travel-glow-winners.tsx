@@ -22,8 +22,8 @@ export function TravelGlowWinners() {
     <Container>
       <header className="travel-glow-voting-heading">
         <div>
-          <h2 id="travel-glow-winners-title" className="type-display-l">Bài dự thi 30Plus Travel Glow đoạt giải</h2>
-          <p>Bài dự thi minh họa trong bản xem trước.</p>
+          <h2 id="travel-glow-winners-title" className="type-display-l">30Plus Travel Glow</h2>
+          <p>Hồ sơ đoạt giải</p>
         </div>
       </header>
       <div className="voting-grid" id="travel-glow-winner-list" ref={grid}>

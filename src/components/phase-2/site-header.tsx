@@ -10,7 +10,6 @@ export function SiteHeader({ homePrefix = '', phase = 'voting' }: { homePrefix?:
       <Container className="home-header-inner">
         <div className="home-header-brand-row">
           <Link href={homeHref} aria-label="Travel Awards — Trang chủ"><BrandGraphic variant="logo" /></Link>
-          {phase === 'gala' && <VotingCTA className="home-header-cta" href="/binh-chon" />}
           {phase === 'voting' && <VotingCTA className="home-header-cta" />}
           {phase === 'nomination' && <NominationCTA className="home-header-cta" />}
         </div>

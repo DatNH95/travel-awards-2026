@@ -42,7 +42,7 @@ export function WinnerBrowser({ profiles }: { profiles: WinnerPreviewCard[] }) {
       <div className="gala-winners-heading">
         <div>
           <h2 id="gala-winners-title" className="type-display-l">Đề cử đoạt giải</h2>
-          <p role="status">{winners.length} đề cử minh họa</p>
+          <p className="home-sr-only" role="status">{winners.length} đề cử minh họa</p>
         </div>
         <details className="gala-winners-filter" ref={filter} onKeyDown={(event) => {
           if (event.key === 'Escape' && event.currentTarget.open) {
@@ -52,9 +52,9 @@ export function WinnerBrowser({ profiles }: { profiles: WinnerPreviewCard[] }) {
         }} onBlur={(event) => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
         }}>
-          <summary ref={filterTrigger} aria-label={`Lọc theo hạng mục, ${categoryLabel}`}>
-            <span><span className="gala-filter-label">Lọc theo hạng mục</span><strong>{categoryLabel}</strong></span>
-            <UiIcon name="angle-small-down" size={20} />
+          <summary ref={filterTrigger}>
+            <strong>{categoryLabel}</strong>
+            <UiIcon name="angle-small-down" size={16} />
           </summary>
           <div className="gala-filter-options">
             <button type="button" className="gala-filter-all" aria-pressed={!categoryId} onClick={() => selectCategory('')}>Tất cả hạng mục{!categoryId && <UiIcon name="check" size={16} />}</button>
@@ -76,11 +76,11 @@ export function WinnerBrowser({ profiles }: { profiles: WinnerPreviewCard[] }) {
         {winners.map((winner) => <li key={winner.categoryId}>
             <article className="voting-card">
               <Link href={winner.href} className="voting-image" tabIndex={-1} aria-hidden="true"><WinnerPreviewArtwork image={winner.image} /></Link>
+              <span className="gala-winner-badge" aria-hidden="true">
+                <Image src="/assets/phase-3/winner-trophy.svg" alt="" width={22} height={22} unoptimized className="gala-winner-trophy" />
+              </span>
               <div className="voting-card-body voting-card-copy">
-                <p className="gala-winner-category">
-                  <Image src="/assets/phase-3/winner-trophy.svg" alt="" width={22} height={22} unoptimized className="gala-winner-trophy" />
-                  {awardCategoryFromId(winner.categoryId)}
-                </p>
+                <p className="gala-winner-category">{awardCategoryFromId(winner.categoryId)}</p>
                 <h3><Link href={winner.href} className="voting-card-link">{winner.name}</Link></h3>
               </div>
             </article>
