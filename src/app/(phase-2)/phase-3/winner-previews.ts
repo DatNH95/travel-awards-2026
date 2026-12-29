@@ -5,6 +5,7 @@ import { votingProfiles } from '@/data/voting';
 import { votingProfiles as demoProfiles, demoProfileGalleries } from '@/data/voting-demo';
 
 export type WinnerPreviewCard = {
+  slug: string;
   categoryId: string;
   name: string;
   image: string;
@@ -37,8 +38,8 @@ function buildWinnerPreviews(): WinnerPreviewCard[] {
 
     const cover = entry.gallery.find((photo) => !usedCovers.has(photo.src)) ?? entry.gallery[0];
     usedCovers.add(cover.src);
-    const href = profile ? `/binh-chon/${entry.slug}` : `/phase-3/ho-so/${entry.slug}`;
-    return [{ categoryId, name: entry.name, image: cover.src, href }];
+    const href = `/phase-3/ho-so/${entry.slug}`;
+    return [{ slug: entry.slug, categoryId, name: entry.name, image: cover.src, href }];
   });
 }
 

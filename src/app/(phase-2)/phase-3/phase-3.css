@@ -4,6 +4,49 @@
   --gala-subtle-rule: color-mix(in srgb, var(--color-border-default) 50%, transparent);
 }
 
+@media (max-width: 47.99rem) {
+  .home-gala-closed :is(#ho-so-de-cu, #participate) .voting-grid,
+  .home-gala-live :is(#ho-so-de-cu, #participate) .voting-grid {
+    gap: 1rem;
+  }
+  .home-gala-closed :is(#ho-so-de-cu, #participate) .voting-card-body,
+  .home-gala-live :is(#ho-so-de-cu, #participate) .voting-card-body {
+    padding: .75rem;
+  }
+  .home.home-phase-3 #gala-winners-title { font-size: clamp(1.875rem, 8vw, 2.5rem); }
+}
+
+@media (min-width: 23.4375rem) and (max-width: 47.99rem) {
+  .home-gala-closed :is(#ho-so-de-cu, #participate) .voting-grid,
+  .home-gala-live :is(#ho-so-de-cu, #participate) .voting-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-gala-closed :is(#ho-so-de-cu, #participate) .voting-card h3,
+  .home-gala-live :is(#ho-so-de-cu, #participate) .voting-card h3 {
+    font-size: 1rem;
+  }
+  .home-gala-closed #ho-so-de-cu .voting-card-actions,
+  .home-gala-live #ho-so-de-cu .voting-card-actions {
+    padding-top: .75rem;
+  }
+}
+
+
+.home-phase-3 .voting-folder-intro {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 1.5rem;
+}
+
+.home-phase-3 .voting-folder-intro .voting-intro {
+  max-width: none;
+  gap: .5rem;
+  margin-bottom: 0;
+}
+
+.home-phase-3 .voting-folder-intro .voting-intro > p {
+  max-width: none;
+}
+
 .home-phase-3 .gala-winners {
   padding-block: clamp(1.75rem, 3.5vw, 3.25rem) var(--phase2-section-space);
 }
@@ -88,6 +131,7 @@
 
 .gala-winners-grid { list-style: none; padding: 0; }
 .gala-winners-grid .voting-card { position: relative; height: 100%; }
+.gala-directory-winner { position: relative; }
 .gala-winner-badge {
   position: absolute;
   inset: .625rem .625rem auto auto;
@@ -193,4 +237,110 @@
   .home-phase-3 .gala-winner-category { font-size: var(--text-caption); }
   .home-phase-3 .gala-winner-badge { width: 30px; height: 30px; inset: .375rem .375rem auto auto; }
   .home-phase-3 .gala-winner-trophy { width: 19px; height: 19px; }
+}
+
+@media (max-width: 767px) {
+  .home-phase-3 .voting-folder {
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .home-phase-3 .voting-folder > .layout-container > .voting-breadcrumb {
+    margin-bottom: 1rem;
+  }
+
+  .home-phase-3 .voting-folder-intro {
+    margin-bottom: 1.25rem;
+  }
+
+  .home-phase-3 .voting-folder-intro .voting-intro > h1 {
+    font-size: 32px;
+    line-height: 1.2;
+  }
+
+  .home-phase-3 .voting-folder-intro .voting-intro > p {
+    font-size: 15px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .home-phase-3 .voting-folder .voting-filter-toolbar {
+    gap: .5rem;
+    padding: .5rem;
+    border-radius: .75rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-search {
+    min-height: 44px;
+    gap: .5rem;
+    padding-inline: .75rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-search input {
+    font-size: 16px;
+    padding-block: .625rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-group-trigger {
+    min-height: 44px;
+    gap: .5rem;
+    padding: .625rem .875rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-group-menu {
+    max-height: min(24rem, 50dvh);
+    width: min(25rem, calc(100vw - 3.5rem));
+  }
+
+  .home-phase-3 .voting-folder .voting-category-navigation {
+    display: block;
+    margin-top: .75rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-category-navigation > .voting-category-arrow {
+    display: none;
+  }
+
+  .home-phase-3 .voting-folder .voting-category-filters {
+    overscroll-behavior-x: contain;
+  }
+
+  .home-phase-3 .voting-folder .voting-results-heading {
+    margin-block: 1.25rem .875rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-results-heading > h3 {
+    font-size: 22px;
+    line-height: 1.35;
+  }
+
+  .home-phase-3 .voting-folder .voting-grid {
+    gap: 1rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-card-body {
+    padding: .875rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-card-link {
+    display: block;
+  }
+
+  .home-phase-3 .voting-folder .voting-card h3 {
+    font-size: 18px;
+  }
+
+  .home-phase-3 .voting-folder .voting-card-actions {
+    padding-top: .75rem;
+  }
+
+  .home-phase-3 .voting-folder .voting-card-actions > .button {
+    min-height: 44px;
+    padding-inline: .5rem;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 767px) {
+  .home-phase-3 .voting-folder .voting-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -4,6 +4,68 @@
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 
+  const directory = one('.home-voting:has(template[data-gala-group])');
+  if (directory) {
+    const templates = all('template[data-gala-group]', directory);
+    const labels = templates.map(template => JSON.parse(template.dataset.filters));
+    const triggers = all('.voting-group-trigger', directory);
+    const filters = one('.voting-category-filters', directory);
+    const grid = one('.voting-grid', directory);
+    const search = one('input[type=search]', directory);
+    const heading = one('.voting-results-heading h3', directory);
+    const params = new URLSearchParams(location.search);
+    const category = params.get('category');
+    let group = category?.startsWith('tien-phong-') || params.get('group') === 'tien-phong' ? 1 : 0;
+    let current = category ? Number(category.split('-').at(-1))-1 : -1;
+    const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
+    let menu;
+    function render() {
+      const categoryId = (group ? 'tien-phong-' : 'tru-cot-')+(current+1);
+      const query = normalize(search.value.trim());
+      const cards = [...templates[group].content.children].filter(card => (current<0 || card.dataset.category===categoryId) && normalize(card.textContent).includes(query));
+      grid.replaceChildren(...cards.map(card => card.cloneNode(true)));
+      one('.voting-empty',directory)?.remove();
+      if(!cards.length){
+        const empty=document.createElement('div');empty.className='voting-empty';empty.setAttribute('role','status');
+        const p=document.createElement('p');p.textContent='Không tìm thấy bài thi phù hợp trong hạng mục này.';
+        const clear=document.createElement('button');clear.type='button';clear.className='button button--secondary';clear.textContent='Xóa tìm kiếm';clear.addEventListener('click',()=>{search.value='';render();});
+        empty.append(p,clear);grid.after(empty);
+      }
+      heading.textContent=current<0?'Hồ sơ':labels[group][current+1];
+      triggers.forEach((trigger,index)=>trigger.dataset.active=String(group===index));
+      filters.replaceChildren(...labels[group].map((label,index)=>makeFilter(label,index-1)));
+    }
+    function makeFilter(label,index) {
+      const button=document.createElement('button');button.type='button';button.textContent=label;
+      button.setAttribute('aria-pressed',String(current===index));
+      button.addEventListener('click',()=>{current=index;closeMenu();render();});return button;
+    }
+    function closeMenu(){menu?.remove();menu=null;triggers.forEach(trigger=>trigger.setAttribute('aria-expanded','false'));}
+    triggers.forEach((trigger,index)=>trigger.addEventListener('click',()=>{
+      const wasOpen=trigger.getAttribute('aria-expanded')==='true';closeMenu();if(wasOpen)return;
+      if(group!==index){group=index;current=-1;render();}
+      menu=document.createElement('div');menu.className='voting-group-menu';menu.id=trigger.getAttribute('aria-controls');menu.setAttribute('role','group');menu.append(...labels[group].map((label,index)=>makeFilter(label,index-1)));trigger.after(menu);trigger.setAttribute('aria-expanded','true');
+    }));
+    document.addEventListener('click',event=>{if(!event.target.closest('.voting-group-dropdown'))closeMenu();});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
+    search.addEventListener('input',render);
+    const arrows=all('.voting-category-navigation > button',directory);
+    const update=()=>{arrows[0].disabled=filters.scrollLeft<=1;arrows[1].disabled=filters.scrollLeft+filters.clientWidth>=filters.scrollWidth-1;};
+    arrows.forEach((button,index)=>button.addEventListener('click',()=>filters.scrollBy({left:(index?1:-1)*filters.clientWidth,behavior:scrollBehavior()})));
+    filters.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(filters);
+    render();update();
+  }
+
+  document.addEventListener('click',async event=>{
+    const button=event.target.closest('.voting-card-share button');if(!button)return;
+    const link=button.closest('.voting-card')?.querySelector('h3 a');
+    const url=new URL(link?.href||location.href,location.href).href;
+    if(button.getAttribute('aria-label').toLowerCase().includes('facebook')){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url),'_blank','noopener,noreferrer');return;}
+    try{await navigator.clipboard.writeText(url);}catch{return;}
+    const status=button.parentElement.querySelector('[role=status]')||button.closest('.voting-detail-share')?.querySelector('[role=status]');
+    if(status)status.textContent='Đã sao chép liên kết';
+  });
+
   const filter = one('.gala-winners-filter');
   if (filter) {
     const summary = one('summary', filter);

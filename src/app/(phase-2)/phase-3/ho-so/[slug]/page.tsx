@@ -7,6 +7,9 @@ import { Container } from '@/components/phase-2/primitives';
 import { SiteFooter } from '@/components/phase-2/site-footer';
 import { SiteHeader } from '@/components/phase-2/site-header';
 import { VotingDetailGallery } from '@/components/voting-detail-media';
+import { votingProfiles } from '@/data/voting';
+import { VotingDossier } from '@/components/voting-dossier';
+import { VotingDetailShare } from '@/components/voting-detail-media';
 import { awardCategoryFromId } from '@/data/awards';
 import { winnerPreviewDetails } from '../../winner-previews';
 import '@/app/home.css';
@@ -16,18 +19,20 @@ import '../../phase-3.css';
 type WinnerDetailProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return winnerPreviewDetails.map(({ slug }) => ({ slug }));
+  return [...votingProfiles, ...winnerPreviewDetails].map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: WinnerDetailProps): Promise<Metadata> {
   const { slug } = await params;
-  const profile = winnerPreviewDetails.find((winner) => winner.slug === slug);
-  return { title: profile ? `${profile.name} — Hồ sơ minh họa Travel Awards 2026` : 'Không tìm thấy hồ sơ' };
+  const realProfile = votingProfiles.find((winner) => winner.slug === slug);
+  const profile = realProfile ?? winnerPreviewDetails.find((winner) => winner.slug === slug);
+  return { title: profile ? `${profile.name} — Hồ sơ Travel Awards 2026` : 'Không tìm thấy hồ sơ' };
 }
 
 export default async function WinnerDetailPage({ params }: WinnerDetailProps) {
   const { slug } = await params;
-  const profile = winnerPreviewDetails.find((winner) => winner.slug === slug);
+  const realProfile = votingProfiles.find((winner) => winner.slug === slug);
+  const profile = realProfile ?? winnerPreviewDetails.find((winner) => winner.slug === slug);
   if (!profile) notFound();
 
   return <div className="home home-phase-2 home-phase-3 voting-site surface surface--primary">
@@ -38,7 +43,7 @@ export default async function WinnerDetailPage({ params }: WinnerDetailProps) {
           <nav className="voting-breadcrumb type-body-small" aria-label="Breadcrumb">
             <Link href="/phase-3">Trang chủ</Link>
             <span aria-hidden="true">/</span>
-            <Link href="/phase-3#ho-so-doat-giai">Đề cử đoạt giải</Link>
+            <Link href="/phase-3/ho-so">Hồ sơ</Link>
           </nav>
           <div className="voting-detail-layout">
             <article className="voting-detail-main">
@@ -51,14 +56,14 @@ export default async function WinnerDetailPage({ params }: WinnerDetailProps) {
                     <dd><Image src="/assets/phase-3/winner-trophy.svg" alt="" width={22} height={22} unoptimized /><span>{awardCategoryFromId(profile.categoryId)}</span></dd>
                   </div>
                 </dl>
-                <p className="type-body-small">Hồ sơ minh họa trong bản xem trước.</p>
+                {realProfile ? <p className="type-body-small">{realProfile.organization}</p> : <p className="type-body-small">Hồ sơ minh họa trong bản xem trước.</p>}
               </header>
-              <div className="voting-detail-copy">
+              {realProfile ? <><div className="voting-detail-actions"><VotingDetailShare slug={slug} basePath="/phase-3/ho-so" /></div><VotingDossier profile={realProfile} /></> : <div className="voting-detail-copy">
                 <section className="voting-dossier-section" aria-labelledby="winner-introduction">
                   <h2 id="winner-introduction" className="voting-dossier-introduction">Giới thiệu</h2>
-                  <p className="type-body-large">{profile.summary}</p>
+                  <p className="type-body-large">{("summary" in profile) ? profile.summary as string : null}</p>
                 </section>
-              </div>
+              </div>}
             </article>
             <aside className="voting-detail-ad" aria-label="Quảng cáo">
               <Image src="/assets/key-visual/ADS%20300x600.jpg" alt="Banner quảng cáo" width={300} height={600} />

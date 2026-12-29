@@ -3,7 +3,7 @@ import { UiIcon } from './ui-icon';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { awardGroups, awardCategoryId } from '@/data/awards';
-import { votingProfiles } from '@/data/voting';
+import { votingProfiles, type VotingProfile } from '@/data/voting';
 import { CTAArrow, Container, Section } from './phase-2/primitives';
 import { VotingCard } from './voting-card';
 import Link from 'next/link';
@@ -11,7 +11,8 @@ import { NominationCountdown } from './phase-2/countdown';
 
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 
-export function VotingBrowser({ id = 'voting', headingLevel = 2, initialCategoryId, initialGroup, directory = false }: { id?: string; headingLevel?: 1 | 2; initialCategoryId?: string; initialGroup?: string; directory?: boolean }) {
+export function VotingBrowser({ id = 'voting', headingLevel = 2, initialCategoryId, initialGroup, directory = false, phase = 'voting', winnerSlugs = [], additionalProfiles = [], showShare = true }: { id?: string; headingLevel?: 1 | 2; initialCategoryId?: string; initialGroup?: string; directory?: boolean; phase?: 'voting' | 'gala'; winnerSlugs?: string[]; additionalProfiles?: VotingProfile[]; showShare?: boolean }) {
+  const gala = phase === 'gala';
   const [groupIndex, setGroupIndex] = useState(initialGroup === 'tien-phong' ? 1 : 0);
   const [categoryIndex, setCategoryIndex] = useState(-1);
   const [openGroup, setOpenGroup] = useState<number | null>(null);
@@ -38,8 +39,10 @@ export function VotingBrowser({ id = 'voting', headingLevel = 2, initialCategory
     return () => observer.disconnect();
   }, []);
   const categoryId = categoryIndex < 0 ? null : awardCategoryId(groupIndex, categoryIndex);
-  const groupProfiles = votingProfiles.filter(profile => profile.group === awardGroups[groupIndex].name && (!categoryId || profile.categoryId === categoryId));
+  const winnerSet = new Set(winnerSlugs);
+  const groupProfiles = (gala ? [...votingProfiles, ...additionalProfiles] : votingProfiles).filter(profile => profile.group === awardGroups[groupIndex].name && (!categoryId || profile.categoryId === categoryId));
   const profiles = groupProfiles.filter(profile => normalize(`${profile.name} ${profile.organization}`).includes(normalize(query)));
+  if (gala) profiles.sort((a, b) => Number(winnerSet.has(b.slug)) - Number(winnerSet.has(a.slug)));
   useEffect(() => {
     if (!initialCategoryId) return;
     for (const [groupIndex,group] of awardGroups.entries()) {
@@ -112,10 +115,10 @@ export function VotingBrowser({ id = 'voting', headingLevel = 2, initialCategory
   }, [openGroup]);
 
   return <Section id={id} className={`home-voting${directory ? ' voting-folder' : ''}`}><Container>
-    {directory && <nav className="voting-breadcrumb type-body-small" aria-label="Breadcrumb"><Link href="/phase-2">Trang chủ</Link><span aria-hidden="true">/</span><span aria-current="page">Khảo sát</span></nav>}
+    {directory && <nav className="voting-breadcrumb type-body-small" aria-label="Breadcrumb"><Link href={gala ? "/phase-3" : "/phase-2"}>Trang chủ</Link><span aria-hidden="true">/</span><span aria-current="page">{gala ? "Hồ sơ" : "Khảo sát"}</span></nav>}
     <div className={directory ? 'voting-folder-intro' : undefined}>
-    <header className="voting-intro"><Heading className="type-display-l">Khảo sát</Heading><p className="type-body">Cho các hạng mục và hồ sơ đề cử tương ứng. Mỗi lần hoàn tất tương đương 1 phiếu khảo sát.</p></header>
-    {directory && <NominationCountdown label="Thời gian khảo sát còn lại:" kind="survey" />}
+    <header className="voting-intro"><Heading className="type-display-l"> {gala ? (directory ? "Hồ sơ" : "Hồ sơ đề cử") : "Khảo sát"}</Heading><p className="type-body">{gala ? "Khám phá các hồ sơ đề cử theo từng hạng mục của Travel Awards 2026." : "Cho các hạng mục và hồ sơ đề cử tương ứng. Mỗi lần hoàn tất tương đương 1 phiếu khảo sát."}</p></header>
+    {directory && !gala && <NominationCountdown label="Thời gian khảo sát còn lại:" kind="survey" />}
     </div>
     <div className="voting-sticky-marker" ref={stickyMarker} aria-hidden="true" />
     <div className="voting-filter-toolbar" data-sticky={isSticky} ref={toolbar} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenGroup(null); }}>
@@ -144,11 +147,11 @@ export function VotingBrowser({ id = 'voting', headingLevel = 2, initialCategory
     <div>
       <div className="voting-category-navigation">
         <button type="button" className="voting-category-arrow" aria-label="Cuộn hạng mục sang trái" aria-controls={`${uid}-categories`} disabled={!scrollable.left} onClick={() => scrollCategories(-1)}><span className="voting-slider-arrow-icon voting-slider-arrow-icon--prev" aria-hidden="true" /></button>
-        <div key={groupIndex} ref={categoryList} id={`${uid}-categories`} className="voting-category-filters" role="group" aria-label="Hạng mục khảo sát"><button type="button" aria-pressed={categoryIndex === -1} onClick={() => setCategoryIndex(-1)}>Tất cả</button>{awardGroups[groupIndex].categories.map((category, index) => <button key={category} aria-pressed={categoryIndex === index} onClick={() => setCategoryIndex(index)}>{category}</button>)}</div>
+        <div key={groupIndex} ref={categoryList} id={`${uid}-categories`} className="voting-category-filters" role="group" aria-label={gala ? "Hạng mục đề cử" : "Hạng mục khảo sát"}><button type="button" aria-pressed={categoryIndex === -1} onClick={() => setCategoryIndex(-1)}>Tất cả</button>{awardGroups[groupIndex].categories.map((category, index) => <button key={category} aria-pressed={categoryIndex === index} onClick={() => setCategoryIndex(index)}>{category}</button>)}</div>
         <button type="button" className="voting-category-arrow" aria-label="Cuộn hạng mục sang phải" aria-controls={`${uid}-categories`} disabled={!scrollable.right} onClick={() => scrollCategories(1)}><span className="voting-slider-arrow-icon voting-slider-arrow-icon--next" aria-hidden="true" /></button>
       </div>
-      <div className="voting-results-heading"><h3 className="type-heading-3">{categoryIndex < 0 ? 'Hồ sơ' : awardGroups[groupIndex].categories[categoryIndex]}</h3><Link className="text-link voting-view-all" href={categoryId ? `/binh-chon?category=${categoryId}` : `/binh-chon?group=${groupIndex === 0 ? 'tru-cot' : 'tien-phong'}`}>Xem tất cả<span aria-hidden="true"><CTAArrow /></span></Link></div>
-      {profiles.length ? <div className="voting-grid">{profiles.map(profile => <VotingCard key={profile.slug} profile={profile} />)}</div> : <div className="voting-empty" role="status"><p>Không tìm thấy bài thi phù hợp trong hạng mục này.</p><button type="button" className="button button--secondary" onClick={() => setQuery('')}>Xóa tìm kiếm</button></div>}
+      <div className="voting-results-heading"><h3 className="type-heading-3">{categoryIndex < 0 ? 'Hồ sơ' : awardGroups[groupIndex].categories[categoryIndex]}</h3>{!gala && <Link className="text-link voting-view-all" href={categoryId ? `/binh-chon?category=${categoryId}` : `/binh-chon?group=${groupIndex === 0 ? 'tru-cot' : 'tien-phong'}`}>Xem tất cả<span aria-hidden="true"><CTAArrow /></span></Link>}</div>
+      {profiles.length ? <div className="voting-grid">{profiles.map(profile => <VotingCard key={profile.slug} profile={profile} phase={phase} winner={gala && winnerSet.has(profile.slug)} showShare={showShare} />)}</div> : <div className="voting-empty" role="status"><p>Không tìm thấy bài thi phù hợp trong hạng mục này.</p><button type="button" className="button button--secondary" onClick={() => setQuery('')}>Xóa tìm kiếm</button></div>}
     </div>
   </Container></Section>;
 }

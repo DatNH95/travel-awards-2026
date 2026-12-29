@@ -49,41 +49,54 @@ try {
     if (!response?.ok()) throw Error(`${route} returned ${response?.status()}`);
   }
   await fs.mkdir(path.join(output, 'css'), { recursive: true });
+  localPages.set('/phase-3/ket-thuc-khao-sat','ket-thuc-khao-sat.html');
+  localPages.set('/phase-3/live-stream','live-stream.html');
+  localPages.set('/phase-3/ket-qua','ket-qua.html');
+  localPages.set('/phase-3/ho-so','ho-so.html');
   await visit('/phase-3');
-
-  const more = page.locator('#travel-glow-winners .travel-glow-more button');
-  const batch = await page.locator('#travel-glow-winner-list > article').count();
-  const moreButton = await more.evaluate(node => node.parentElement.outerHTML);
-  await more.click();
-  await page.waitForFunction(count => document.querySelector('#travel-glow-winner-list').childElementCount > count, batch);
   for (const route of await page.locator('.gala-winners h3 a[href^="/phase-3/ho-so/"]').evaluateAll(links => links.map(link => link.getAttribute('href')))) {
     localPages.set(route, `ho-so-${route.split('/').at(-1)}.html`);
   }
-  const glowSource = await fs.readFile('src/data/travel-glow-entries.ts', 'utf8');
-  for (const match of glowSource.slice(glowSource.indexOf('const extraGalaStories')).matchAll(/slug: '([a-z0-9-]+)'/g)) {
-    localPages.set(`/30plus-travel/${match[1]}`, `30plus-${match[1]}.html`);
-  }
-
-  const awardTabs = page.locator('.home-award-tabs [role="tab"]');
-  await awardTabs.nth(1).click();
-  const otherAwardPanel = await page.locator('#award-panel-1').evaluate(node => node.outerHTML);
-  await awardTabs.first().click();
-  await page.locator('#award-panel-0').waitFor();
-  const episodeChoices = page.locator('.vietnam-now-episode-choice');
-  const episodeSnapshots = [];
-  for (const choice of await episodeChoices.all()) {
-    await choice.click();
-    await choice.waitFor();
-    episodeSnapshots.push(await page.locator('.vietnam-now-episode').evaluate(node => node.outerHTML));
-  }
-  await episodeChoices.first().click();
-  const episodeSource = await fs.readFile('src/data/vietnam-now-episodes.ts', 'utf8');
-  const episodes = JSON.parse(episodeSource.slice(episodeSource.indexOf('= [') + 2, episodeSource.lastIndexOf(']') + 1));
-
-  for (const [route, file] of localPages) {
-    const homepage = route === '/phase-3';
-    if (!homepage) {
-      await visit(route);
+  const profiles=JSON.parse(await fs.readFile('src/data/voting-profiles.json','utf8'));
+  for(const profile of profiles)localPages.set('/phase-3/ho-so/'+profile.slug,'ho-so-'+profile.slug+'.html');
+  const categories=Object.fromEntries(profiles.map(profile=>[profile.slug,profile.categoryId]));
+  const glowSource=await fs.readFile('src/data/travel-glow-entries.ts','utf8');
+  for(const match of glowSource.slice(glowSource.indexOf('const extraGalaStories')).matchAll(/slug: '([a-z0-9-]+)'/g))localPages.set('/30plus-travel/'+match[1],'30plus-'+match[1]+'.html');
+  const episodeSource=await fs.readFile('src/data/vietnam-now-episodes.ts','utf8');
+  const episodes=JSON.parse(episodeSource.slice(episodeSource.indexOf('= [')+2,episodeSource.lastIndexOf(']')+1));
+  const homeRoutes=new Set(['/phase-3','/phase-3/ket-thuc-khao-sat','/phase-3/live-stream','/phase-3/ket-qua']);
+  for(const [route,file] of localPages){
+    const homepage=homeRoutes.has(route);
+    await visit(route);
+    let moreButton=null,batch=0,otherAwardPanel=null;
+    const episodeSnapshots=[],directoryGroups=[];
+    if(homepage){
+      const more=page.locator('#travel-glow-winners .travel-glow-more button');
+      if(await more.count()){
+        batch=await page.locator('#travel-glow-winner-list > article').count();
+        moreButton=await more.evaluate(node=>node.parentElement.outerHTML);
+        while(await more.count()){const count=await page.locator('#travel-glow-winner-list > article').count();await more.click();await page.waitForFunction(n=>document.querySelector('#travel-glow-winner-list').childElementCount>n,count);}
+      }
+      const tabs=page.locator('.home-award-tabs [role="tab"]');
+      if(await tabs.count()>1){await tabs.nth(1).click();otherAwardPanel=await page.locator('#award-panel-1').evaluate(node=>node.outerHTML);await tabs.first().click();}
+      const choices=page.locator('.vietnam-now-episode-choice');
+      for(const choice of await choices.all()){await choice.click();episodeSnapshots.push(await page.locator('.vietnam-now-episode').evaluate(node=>node.outerHTML));}
+      if(await choices.count())await choices.first().click();
+    }
+    const browserSection=page.locator('.home-voting');
+    if(await browserSection.count()){
+      const triggers=browserSection.locator('.voting-group-trigger');
+      for(let group=0;group<2;group++){
+        await triggers.nth(group).click();
+        await browserSection.locator('.voting-group-menu button').first().click();
+        const snapshot=await browserSection.evaluate(section=>({filters:[...section.querySelectorAll('.voting-category-filters button')].map(button=>button.textContent.trim()),cards:[...section.querySelectorAll('.voting-grid > article')].map(card=>({html:card.outerHTML,slug:card.querySelector('h3 a').getAttribute('href').split('/').pop()}))}));
+        snapshot.cards.forEach(card=>card.category=categories[card.slug]||card.slug.match(/^(?:tru-cot|tien-phong)-\d+/)?.[0]);
+        directoryGroups.push(snapshot);
+      }
+      await triggers.first().click();
+      await browserSection.locator('.voting-group-menu button').first().click();
+    }
+    if(!homepage && route!=='/phase-3/ho-so') {
       const gallery = page.locator('.voting-detail-gallery');
       const slides = await gallery.locator('.voting-gallery-slide').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
       const thumbnails = gallery.locator('.voting-gallery-thumbnails button');
@@ -97,7 +110,7 @@ try {
       if (await thumbnails.count()) await thumbnails.first().click();
     }
 
-    const html = await page.evaluate(({ homepage, extraPanel, snapshots, episodes, moreButton, batch, credits, styles }) => {
+    const html = await page.evaluate(({ homepage, extraPanel, snapshots, episodes, moreButton, batch, credits, styles, directoryGroups }) => {
       const doc = document.cloneNode(true);
       const parse = (markup) => {
         const template = doc.createElement('template');
@@ -123,13 +136,14 @@ try {
       comments.forEach(comment => comment.remove());
 
       if (homepage) {
+        if(extraPanel) {
         const panel = parse(extraPanel);
         cleanup(panel);
         panel.hidden = true;
         doc.querySelector('#award-panel-0').after(panel);
+        }
         const list = doc.querySelector('#travel-glow-winner-list');
-        [...list.children].slice(batch).forEach(card => { card.hidden = true; });
-        list.after(parse(moreButton));
+        if(list && moreButton){[...list.children].slice(batch).forEach(card => { card.hidden = true; });list.after(parse(moreButton));}
         snapshots.forEach((markup, index) => {
           const template = doc.createElement('template');
           template.dataset.episode = String(index);
@@ -146,6 +160,14 @@ try {
         });
       }
 
+      if(directoryGroups.length){
+        const section=doc.querySelector('.home-voting');
+        directoryGroups.forEach((group,index)=>{
+          const template=doc.createElement('template');template.dataset.galaGroup=String(index);template.dataset.filters=JSON.stringify(group.filters);
+          for(const item of group.cards){const card=parse(item.html);cleanup(card);card.dataset.category=item.category;template.content.append(card);}
+          section.append(template);
+        });
+      }
       const ids = new Map();
       doc.querySelectorAll('[id]').forEach(node => {
         if (/^_R_|^:R/.test(node.id)) ids.set(node.id, `phase3-control-${ids.size + 1}`);
@@ -176,8 +198,8 @@ try {
       script.defer = true;
       doc.head.append(script);
       return '<!doctype html>\n' + doc.documentElement.outerHTML;
-    }, { homepage, extraPanel: otherAwardPanel, snapshots: episodeSnapshots, episodes, moreButton, batch, credits: Object.fromEntries(creditByImage), styles });
-    await fs.writeFile(path.join(output, file), portable(html).replace(/><(?=\/?(?:head|body|header|footer|nav|section|article|aside|div|form|ul|ol|li|h[1-6]|p|dialog|link|meta|script)\b)/g, '>\n<') + '\n');
+    }, { homepage, extraPanel: otherAwardPanel, snapshots: episodeSnapshots, episodes, moreButton, batch, credits: Object.fromEntries(creditByImage), styles, directoryGroups });
+    await fs.writeFile(path.join(output, file), portable(html).replace(/><(?=\/?(?:head|body|header|footer|nav|section|article|aside|div|form|ul|ol|li|h[1-6]|p|dialog|link|meta|script)\b)/g, '>\n<') .replace(/[ \t]+$/gm,'') + '\n');
   }
 
   for (const name of ['tokens', 'base']) await fs.copyFile(`handoff-html/css/${name}.css`, path.join(output, `css/${name}.css`));
@@ -193,7 +215,7 @@ try {
   await writeStyles('voting', [
     `${scope}/binh-chon/voting.css`, `${scope}/phase-2.css`, `${scope}/30plus-travel/[slug]/detail.css`,
     `${scope}/phase-2/vietnam-now.css`, `${scope}/phase-2/phase-2-motion.css`,
-    `${scope}/phase-3/gala-hero.css`, `${scope}/phase-3/phase-3.css`,
+    `${scope}/phase-3/gala-hero.css`, `${scope}/phase-3/gala-livestream.css`, `${scope}/phase-3/phase-3.css`,
   ]);
   await packageHandoffStyles(output, { phase: 2, splitFontFamilies: true });
   for (const name of styles) {

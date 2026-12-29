@@ -4,8 +4,7 @@ import { Container, VotingCTA, NominationCTA } from './primitives';
 import { HeaderNavigation } from './header-navigation';
 import type { HomePhase } from './header-navigation';
 
-export function SiteHeader({ homePrefix = '', phase = 'voting' }: { homePrefix?: '' | '/'; phase?: HomePhase }) {
-  const homeHref = phase === 'gala' ? '/phase-3#main' : phase === 'voting' ? '/phase-2#main' : '/#main';
+export function SiteHeader({ homePrefix = '', phase = 'voting', homeHref = phase === 'gala' ? '/phase-3#main' : phase === 'voting' ? '/phase-2#main' : '/#main' }: { homePrefix?: '' | '/'; phase?: HomePhase; homeHref?: string }) {
   return <header className="home-header">
       <Container className="home-header-inner">
         <div className="home-header-brand-row">
