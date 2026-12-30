@@ -166,6 +166,7 @@
   }
   .gala-live-badge { align-self: start; margin-top: .125rem; }
   .gala-live-heading time { grid-column: 2; margin-inline-start: 0; }
+  .gala-live-player { margin-inline: calc(-1 * var(--spacing-gutter)); }
   .gala-live-comments { padding: .75rem; }
   .gala-live-comment-placeholder { min-height: 6.5rem; padding: .75rem; }
   .gala-live-ad { display: none; }
